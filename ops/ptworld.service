@@ -1,0 +1,11 @@
+[Unit]
+After=network-online.target
+[Service]
+Type=oneshot
+User=ptworld
+ExecStart=/usr/local/bin/ptworld-deploy
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/ptworld/repo /var/www/ptworld

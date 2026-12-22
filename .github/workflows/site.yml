@@ -16,7 +16,10 @@ jobs:
       - run: test -s public/index.html && test -z "$(find public -type l -print -quit)"
       - name: Run optional tests
         run: |
-          if test -f package.json && node -e 'process.exit(require("./package.json").scripts?.test ? 0 : 1)'; then
+          if test -f package.json; then
+            has_test=$(node -p 'Boolean(require("./package.json").scripts?.test)')
+          fi
+          if [[ ${has_test:-false} == true ]]; then
             npm ci
             npm test
           elif test -f tests/run.sh; then

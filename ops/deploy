@@ -1,0 +1,18 @@
+#!/bin/bash
+set -euo pipefail
+cd /srv/ptworld/repo
+git fetch -q --no-tags git@github.com:jobman/parallel-talk-world.git refs/heads/orion-live
+sha=$(git rev-parse FETCH_HEAD)
+base=/var/www/ptworld
+dest=$base/$sha
+[[ $(readlink "$base/current" || true) != "$dest" ]] || exit 0
+tmp=$(mktemp -d "$base/.stage.XXXXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+git archive "$sha:public" | tar -xf - -C "$tmp"
+[[ -z $(find "$tmp" -type l -print -quit) && -s $tmp/index.html ]]
+chmod -R a+rX "$tmp"
+if [[ ! -d $dest ]]; then mv -T "$tmp" "$dest"; fi
+ln -sfn "$dest" "$base/next"
+mv -Tf "$base/next" "$base/current"
+echo "Published $sha"
+find "$base" -mindepth 1 -maxdepth 1 -type d -regextype posix-extended -regex '.*/[0-9a-f]{40}' ! -path "$dest" -mtime +7 -exec rm -rf -- {} +

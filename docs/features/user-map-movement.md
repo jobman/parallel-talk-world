@@ -2,7 +2,7 @@
 
 [← Back to Features](../index.md)
 
-**Status:** NEW
+**Status:** done
 
 ## Overview
 
@@ -33,3 +33,14 @@ Smooth **free diagonal movement** (WorkAdventure style, not robotic 4-way grid) 
 - **Transition crossfades:** Smoothly crossfade wall-muffle filters and per-zone ambient sound layers over ~0.3–0.8s when crossing doorways.
 - **Input safety:** Disable WASD/arrows whenever an input/modal is focused or while the Choreography QTE mini-game is active.
 - **UI language:** **100% Ukrainian** toasts, door messages, and sidebar roster actions.
+
+## Current State (Prototype v1)
+
+### Done
+- Implemented in `public/js/engine/movement.js` using `event.code` (diagonal WASD/arrow keys work on Ukrainian, English, and other keyboard layouts) + click-to-move with watercolor floor ripples.
+- Polygon containment (`pointInPoly` / `clampToPoly`), smooth wall-sliding, circular campfire obstacle push-out, seat snapping, doorway fade transitions with `700ms` cooldown/latch, and `setInputLocked()` during modals and active QTE.
+- Automated `pointInPoly` validation passes across all 7 rooms (`ALL VALID` for spawns, doorways, `targetSpawn`, and `barreSlots`).
+- One-click jump-to-friend from the `Учасники` drawer, ambient audio crossfades between rooms, and floating ephemeral emoji reactions (`👏`, `😂`, `🥂`, `🔥`, `❤️`).
+
+### Not Yet Done
+- LiveKit Data Channel position/emoji sync testing with multiple real browsers (works locally via `SimulatedCrowdTransport` today).

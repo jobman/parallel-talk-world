@@ -2,7 +2,7 @@
 
 [← Back to Features](../index.md)
 
-**Status:** NEW
+**Status:** done
 
 ## Overview
 
@@ -34,3 +34,17 @@ Progressive arrival flow inspired by the school rule of changing clothes upon en
 - **Budget (\$0):** Store returning avatar/name in `localStorage` — no user-accounts database needed.
 - **Voice gating:** Keep white blobs muted / restricted to a tiny local bubble on `Вулиця` until registered.
 - **Assets & base path:** Keep uniform/meme sprites small, compressed (WebP/SVG), and referenced via relative paths or `/parallel-talk-world/`.
+
+## Current State (Prototype v1)
+
+### Done
+- Anonymous cream-white watercolor blob spawn on `Вулиця` (`?` bubble, voice/entry gated until registered).
+- Clipboard registration modal (`public/js/activities/onboarding.js`) at `Реєстрація / Фойє` with live full-body avatar preview and 4 school uniform palettes.
+- Exact **8 class meme badges (`Бейдж-мем`)**: `Го в CS`, `Зірка Проліску`, `Рибні котлєти :(`, `Черговий`, `Сьогодні пельмєні`, `Готуюсь до ЗНО`, `Блін, домашка...`, `На чілі`.
+- Gender customization: **`Дівчинка`** (`Коса` / `Гулька`, plus disabled `Розпущене` with *"З розпущеними не можна!!! Такі правила гімназії"*) and **`Хлопчик`** (`Метелик` / `Краватка`).
+- Footwear picker (all rendered on avatar): `Лижі`, `Червоні чоботи`, `Чорні танцювальні чешки`.
+- **10-second `MediaRecorder` mic check** with automatic stop, auto-playback loopback, replay, and re-record controls, plus headphone reminder.
+- `localStorage` persistence (`fy_profile_v1`) with returning badge card and **`Швидкий вхід у Фойє`** quick re-entry.
+
+### Not Yet Done
+- None for core v1 onboarding flow (only broader LiveKit multi-user testing remains under audio/camera specs).

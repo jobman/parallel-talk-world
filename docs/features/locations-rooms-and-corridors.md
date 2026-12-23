@@ -2,11 +2,11 @@
 
 [← Back to Features](../index.md)
 
-**Status:** NEW
+**Status:** go
 
 ## Overview
 
-A compact 2.5D school campus designed so **10–20 classmates** don't scatter across empty rooms. Most rooms start closed behind locked doors; a **host panel** unlocks them sequentially along the evening flow:
+A compact 2.5D school campus designed so **10–20 classmates** don't scatter across empty rooms. After registration in `Фойє`, **host-controlled door locks were dropped** in favor of **free roaming** across a non-linear layout with **`«Диванчики»`** as the central hub (and browser-persisted green-checkmark activity tracking):
 
 - **`Вулиця` & `Реєстрація / Фойє`:** Anonymous white-blob street spawn leading to the school registration desk (see [`onboarding-white-blob-registration.md`](onboarding-white-blob-registration.md)).
 - **`Коридори`:** Connecting hallways with locked/unlocked doors acting as acoustic airlocks.
@@ -43,3 +43,16 @@ A compact 2.5D school campus designed so **10–20 classmates** don't scatter ac
 - **Data-driven map config:** Define rooms, corridors, doors (`locked`/`unlocked`), sofa/desk seats, and ambient tracks in one JSON config.
 - **Host unlock sync:** Broadcast room lock/unlock state via LiveKit Data Channels (and/or room metadata so late joiners immediately see which doors are open).
 - **UI language:** **100% Ukrainian** room names, door tooltips, and roster labels.
+
+## Current State (Prototype v1)
+
+### Done
+- All 7 rooms configured in `public/js/config/rooms.js` (`1000 × 562.5` coordinate space) with validated `walkablePoly`, `doorways`, `targetSpawn`, `seats`, and `obstacles`.
+- Removed `Ведучий` (host lock) panel and default door locks — free roaming immediately after registration in `Фойє`.
+- Non-linear hub topology centered on **`«Диванчики»`** (linking `Фойє`, `Актовий зал`, `Танцзал`, `11-Б`, and `Вогнище`).
+- Minimized right room-icon rail (`56px`) showing live headcount badge per room and green `✓` / amber `•` activity status dots; expands into `Учасники` (with one-click jump/battle) and `Чекліст` (`localStorage: fy_activity_progress_v1`).
+- Moved `lobby_to_divanchiki` onto the real painted bottom-left woven doormat in `lobby.jpg` (`{ x: 282, y: 486 }`), expanded `lobby.walkablePoly`, and updated return spawn (`{ x: 342, y: 446 }`).
+
+### Not Yet Done
+- **Re-render 4 interior room backgrounds with real painted doors/doormats:** `divanchiki.jpg`, `concert_hall.jpg`, `choreography.jpg`, and `classroom_11b.jpg` still lack painted doors/corridor openings in the artwork (exits currently overlay walls/plants/sofas). Blocked on image-gen quota cooldown; coordinates in `public/js/config/rooms.js` will need recalibrating afterward.
+- Corridor acoustic airlock scenes (replaced in v1 by direct room-to-room doorway fade transitions with ambient crossfades).

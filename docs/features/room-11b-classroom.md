@@ -2,7 +2,7 @@
 
 [← Back to Features](../index.md)
 
-**Status:** NEW
+**Status:** go
 
 ## Overview
 
@@ -31,3 +31,14 @@ A cozy nostalgic math classroom with a chalkboard, formulas painted on the walls
 - **Assets & base path:** Keep book cover thumbnails compressed (WebP, lazy-load full image on click) under `/parallel-talk-world/` or a free external bucket (mind image copyright and repo size).
 - **Audio tuning:** Apply tighter `rolloffFactor` / subtle desk-cluster damping when avatars sit at neighboring desks so parallel table conversations don't bleed.
 - **Scale (up to 20, ~10 typical):** Keep enough desk seats + standing room for a full group drop-in while keeping walkways 2–3 avatars wide.
+
+## Current State (Prototype v1)
+
+### Done
+- 12 snapped desk seats across 6 desks in `public/js/config/rooms.js` with tighter `audioParams` (`refDistance: 58`, `rolloffFactor: 2.2`, `maxDistance: 180`, `clusterDamping: 0.34`).
+- Interactive bookshelf modal (`public/js/activities/classroom-11b.js`) displaying **6 nostalgic SVG book covers** (`public/assets/media/book_1.svg`–`book_6.svg`) with zoomed view and Ukrainian discussion prompts.
+- Custom looping classroom study ambient track (`classroom_11b_study.mp3`: chalk taps, pencil scribbling, page turns, quiet study murmurs).
+
+### Not Yet Done
+- **Re-render `public/assets/rooms/classroom_11b.jpg`** with real painted exit doors & doormats (`Танцзал`, `Диванчики`).
+- Replace SVG placeholders with real book cover thumbnails if desired (keeping repo size & copyright in mind).

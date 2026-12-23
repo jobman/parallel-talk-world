@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 240">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6f939e"/>
+      <stop offset="100%" stop-color="#466775"/>
+    </linearGradient>
+    <filter id="p"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feColorMatrix values="0 0 0 0 .95 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .09 0"/><feBlend in="SourceGraphic"/></filter>
+  </defs>
+  <rect width="180" height="240" rx="10" fill="url(#g)" filter="url(#p)"/>
+  <rect x="8" y="8" width="164" height="224" rx="7" fill="none" stroke="#e2bd73" stroke-width="2" opacity=".75"/>
+  <rect x="0" y="0" width="14" height="240" rx="4" fill="#000" opacity=".18"/>
+  <text x="95" y="48" text-anchor="middle" font-family="Georgia, serif" font-size="18" font-weight="700" fill="#fbf5e6">Атлас світу</text>
+  <text x="95" y="70" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#e2bd73">2011</text>
+  <circle cx="90" cy="136" r="34" fill="#89b0bc" stroke="#fbf5e6" stroke-width="2.5"/><path d="M68 124 Q84 114 96 126 T114 140 Q100 156 80 152 Q66 142 68 124 Z" fill="#9fb879"/><ellipse cx="90" cy="136" rx="34" ry="12" fill="none" stroke="#fbf5e6" stroke-width="1.4" opacity=".6"/><line x1="90" y1="102" x2="90" y2="170" stroke="#fbf5e6" stroke-width="1.4" opacity=".6"/>
+  <line x1="48" y1="204" x2="140" y2="204" stroke="#e2bd73" stroke-width="1.5" opacity=".55"/>
+  <text x="94" y="219" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" letter-spacing="1.4" fill="#fbf5e6" opacity=".75">11-Б • 2011</text>
+</svg>

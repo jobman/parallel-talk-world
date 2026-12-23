@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 240">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4f7a65"/>
+      <stop offset="100%" stop-color="#395d4c"/>
+    </linearGradient>
+    <filter id="p"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feColorMatrix values="0 0 0 0 .95 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .09 0"/><feBlend in="SourceGraphic"/></filter>
+  </defs>
+  <rect width="180" height="240" rx="10" fill="url(#g)" filter="url(#p)"/>
+  <rect x="8" y="8" width="164" height="224" rx="7" fill="none" stroke="#e8c47c" stroke-width="2" opacity=".75"/>
+  <rect x="0" y="0" width="14" height="240" rx="4" fill="#000" opacity=".18"/>
+  <text x="95" y="48" text-anchor="middle" font-family="Georgia, serif" font-size="18" font-weight="700" fill="#f9f2e2">Алгебра</text>
+  <text x="95" y="70" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#e8c47c">11 клас</text>
+  <path d="M48 165 Q90 85 132 165" fill="none" stroke="#e8c47c" stroke-width="4" stroke-linecap="round"/><line x1="40" y1="150" x2="140" y2="150" stroke="#f9f2e2" stroke-width="2" opacity=".8"/><line x1="90" y1="100" x2="90" y2="178" stroke="#f9f2e2" stroke-width="2" opacity=".8"/><circle cx="90" cy="128" r="5" fill="#e8c47c"/>
+  <line x1="48" y1="204" x2="140" y2="204" stroke="#e8c47c" stroke-width="1.5" opacity=".55"/>
+  <text x="94" y="219" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" letter-spacing="1.4" fill="#f9f2e2" opacity=".75">11-Б • 2011</text>
+</svg>

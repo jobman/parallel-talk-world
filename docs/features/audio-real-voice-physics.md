@@ -2,7 +2,7 @@
 
 [← Back to Features](../index.md)
 
-**Status:** NEW
+**Status:** go
 
 ## Overview
 
@@ -38,3 +38,15 @@ Route every remote participant's microphone through the browser's Web Audio API 
 - **Stage Broadcast (optional):** Host toggle (from host panel or `Актовий зал` stage) that bypasses distance attenuation temporarily for announcements or toasts.
 - **Chrome quirk:** Attach each incoming WebRTC `MediaStream` track to a muted `<audio>` element even when routed through `PannerNode`, or Chrome may drop audio output.
 - **Echo prevention:** Show a headphone reminder before joining and keep WebRTC echo cancellation (AEC) & noise suppression (NS) enabled.
+
+## Current State (Prototype v1)
+
+### Done
+- Implemented `SpatialAudioEngine` (`public/js/engine/audio-physics.js`) with `HRTF` / `inverse` `PannerNode`, hard unrouting cutoff with `+45` hysteresis, desk/sofa cluster damping + LPF, muted `<audio>` WebRTC hook for Chrome, local mic analyser, and SFX.
+- Added **3-position sound radius control** (`Тихо` `0.55×`, `Звич.` `1.0×`, `Зал` `1.65×`, persisted in `localStorage: fy_audio_radius_v1`), tightened room `audioParams`, and added the **`Лінія`** floor-ellipse toggle (`localStorage: fy_show_ring_v1`).
+- Generated **6 custom seamless looping stereo MP3 ambient tracks** (`public/assets/audio/`): busy street mumbling, chill lo-fi piano (`Фойє` / `Актовий зал`), `128 BPM` Ukrainian folk dance (`Танцзал`), classroom study noises (`11-Б`), soft jazz + breeze (`«Диванчики»`), and gentle glowing embers + nylon guitar (`Вогнище`).
+- Added `SimulatedCrowdTransport` with bot vocal-formant murmurs and plug-in `LiveKitTransport` (`autoSubscribe: false`) hidden under `<details>` in the `Чекліст` drawer.
+
+### Not Yet Done
+- **Deploy `$0` LiveKit token-signing API** (Cloudflare Worker / Vercel Function / Orion) and configure a LiveKit Cloud Build (or self-hosted) server URL.
+- Real multi-user WebRTC spatial audio, AEC/NS echo, and hard unsubscribe cutoff testing with 10–20 classmates.

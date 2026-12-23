@@ -1,0 +1,34 @@
+# Users Distinction & Camera Rendering
+
+[← Back to Features](../index.md)
+
+**Status:** NEW
+
+## Overview
+
+Make every classmate instantly recognizable across the map (distinct colors, readable name pills, initials/photo fallback, speaking glow/halo) and render live webcams cleanly and smoothly without melting laptops or blowing through bandwidth.
+
+## Pros & Cons
+
+### Pros
+- At ~20 people (especially classmates who haven't seen each other in 15 years), clear names + faces matter a lot.
+- Speaking indicators immediately show who is talking inside a group.
+- Smart camera rendering keeps the app smooth even on older laptops or spotty Wi-Fi.
+
+### Cons
+- Rendering live video inside tiny map avatars makes faces hard to see when zoomed out.
+- Subscribing to too many video streams destroys both browser CPU and LiveKit Cloud free-tier minutes.
+- Requires polished fallback states for camera-off, muted, and loading states.
+
+## Alternatives
+
+- **Hybrid map badges + "Nearby Group" video strip (recommended):** Map shows crisp colored avatars, name pills, and speaking halos; when you walk into range of others, a clean side/top strip shows their live webcams at a comfortable size. Clear faces + uncluttered map.
+- **Map-only circular `<video>` bubbles (Gather-style):** Super intuitive and spatially unified via DOM overlay, but small faces when zoomed out and harder to fit 5–6 people huddled at one table without overlapping.
+- **Audio-only avatars + click-to-peek video:** Lowest bandwidth and CPU footprint, guaranteed smoothness, but misses seeing everyone's live reactions.
+
+## Constraints
+
+- **Scale (up to 20 users, ~10 typical) — selective subscription:** **Never subscribe to all remote video tracks at once.** Reuse the same `autoSubscribe: false` proximity logic as audio — dynamically subscribe only to users inside your hearing/view radius (cap at ~4–6 closest video tracks) and unsubscribe when out of range.
+- **Bandwidth & LiveKit quota:** Enable LiveKit **Simulcast + Dynacast** with conservative low-res tiers (`180p–360p`, `15–20 fps`) for group chat bubbles so mobile/Wi-Fi users stay smooth and free-tier minutes last longer.
+- **Smooth rendering:** Mount `<video>` tags in a normal HTML/DOM overlay (`object-fit: cover`, `playsInline`, `muted` on the visual element) instead of drawing video frames onto `<canvas>` every frame.
+- **Visual distinction for 20 users:** Use a high-contrast distinct color palette (not just hue shifts), always-readable name tags (with optional graduation nickname / "where I am now" subtitle), and a clear audio-level ring for active speakers.

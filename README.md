@@ -20,8 +20,3 @@ GitHub Actions проверяет наличие страницы и отсут�
 
 - Индекс фич, схема комнат, статус **Prototype v1** и явный список незавершённых задач (включая перерисовку дверей на фонах 4 внутренних комнат, реальные фото/видео и LiveKit token API): [`docs/index.md`](docs/index.md).
 - Детальные спецификации по каждой фиче: [`docs/features/`](docs/features/).
-- Локальный запуск прототипа (вводите из корня репозитория или указывайте полный путь к `public/`, чтобы на macOS не открылся `~/Public`):
-
-```bash
-python3 -m http.server 8080 --directory /Users/artemdubinetskyi/Development/parallel-talk/public
-```

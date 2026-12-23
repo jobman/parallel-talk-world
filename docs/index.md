@@ -6,7 +6,7 @@ A cozy **2.5D virtual reunion web app** for our **15th high school graduation an
 
 Guests spawn outside on **`Вулиця`** as anonymous white blobs, customize into school-uniform avatars (gender, hairstyle/tie, footwear, and class meme badge) at **`Реєстрація / Фойє`**, and then **roam freely** across a non-linear campus centered on **`«Диванчики»`** — exploring nostalgia rooms (**`Актовий зал`**, **`Хореографічна зала`**, **`Кабінет 11-Б`**) and outdoor **`Вогнище`** with browser-persisted green-checkmark activity tracking (`localStorage`) and real-time spatial proximity audio (no Teams/Meet mute-button dance).
 
-> **Note:** Prototype v1 (`public/`) is built and live-tested locally on branch **`feat/prototype-v1`** (currently **uncommitted** — not yet PR'd or deployed to `main`/`orion-live`). See [Open Items](#prototype-v1-status--open-items-not-done-yet) below for everything still left to finish.
+> **Note:** Prototype v1 (`public/`) is merged into **`main`** and auto-deploys to `https://solomon-deal.org/parallel-talk-world/`. See [Open Items](#prototype-v1-status--open-items-not-done-yet) below for everything still left to finish.
 
 ## Global Constraints
 
@@ -52,7 +52,7 @@ After registering in **`Реєстрація / Фойє`**, there are **no host-
 
 ## Prototype v1 Status & Open Items (Not Done Yet)
 
-Prototype v1 works locally as a zero-build ES6 app in `public/` with a 7-bot simulated crowd, approved Option B watercolor rooms, and 6 custom looping stereo MP3 ambient tracks. The following items are **explicitly NOT done yet**:
+Prototype v1 works locally as a zero-build ES6 app in `public/` with local-only test bots (0 bots on the deployed site, 2 on `localhost`, overridable with `?bots=N`), approved Option B watercolor rooms, and 6 custom looping stereo MP3 ambient tracks. The following items are **explicitly NOT done yet**:
 
 1. **Re-render 4 interior room backgrounds with real architectural doors & doormats *(blocked on image-gen quota cooldown)***:
    - `public/assets/rooms/divanchiki.jpg`, `concert_hall.jpg`, `choreography.jpg`, and `classroom_11b.jpg` do **not** yet have painted doors or corridor openings in the background art — interactive SVG door icons currently sit over walls, plants, or sofas in those 4 rooms.
@@ -64,15 +64,13 @@ Prototype v1 works locally as a zero-build ES6 app in `public/` with a 7-bot sim
    - Real multi-browser testing for ~10–20 concurrent users (voice echo, spatial cutoff, LiveKit QTE/leaderboard sync, video simulcast) has **not** been run yet.
 3. **Replace dummy graduation media assets:**
    - `public/assets/media/photo_1.jpg`–`photo_5.jpg`, `concert_reel.mp4` (18s low-res placeholder), and `book_1.svg`–`book_6.svg` are dummy assets. Replace with consented real class photos, externally hosted/CDN video (no large/copyrighted clips in `public/`), and optional real book covers.
-4. **Commit, PR & deploy Prototype v1:**
-   - All Prototype v1 code, assets, and doc updates currently live **uncommitted** on branch `feat/prototype-v1` (not yet committed, opened as a PR, or merged to `main` / deployed to `orion-live`).
 
 ## Suggested Build Phases
 
 1. **Phase 1 — Core Canvas & Spatial Voice *(done locally in v1)*:** 2.5D full-bleed movement, polygon collisions, `PannerNode` proximity audio + 3-position radius & `Лінія` toggle, 6 custom looping MP3s, 100% Ukrainian slim shell.
 2. **Phase 2 — Onboarding Flow *(done locally in v1)*:** `Вулиця` white-blob spawn → `Реєстрація / Фойє` clipboard modal → gender/hair/tie/footwear/8 meme badges → 10s mic loopback → `localStorage` quick re-entry.
 3. **Phase 3 — Nostalgia Rooms & Free-Roaming Hubs *(done locally in v1)*:** Non-linear `«Диванчики»` hub, minimized room-icon rail w/ headcounts, persistent ✓ checklist, `Актовий зал`, `Хореографічна зала` compact docked QTE + dancing avatars at `Станок`, `Кабінет 11-Б`, and `Вогнище`.
-4. **Phase 4 — Art Doors, Real Media & Live Multiplayer *(next / not done)*:** Re-render 4 interior backgrounds with real doors/doormats + recalibrate coords; swap in real consented photos & CDN video; deploy `$0` LiveKit token API; mount remote WebRTC `<video>` tracks; run live 10–20 user test; PR `feat/prototype-v1` → `main`.
+4. **Phase 4 — Art Doors, Real Media & Live Multiplayer *(next / not done)*:** Re-render 4 interior backgrounds with real doors/doormats + recalibrate coords; swap in real consented photos & CDN video; deploy `$0` LiveKit token API; mount remote WebRTC `<video>` tracks; run live 10–20 user test.
 
 ## References
 

@@ -62,6 +62,44 @@ const BOT_EMOJIS = ['👏', '😂', '🥂'];
 
 const BOT_TEMPLATES = [
   {
+    id: 'bot_iryna',
+    name: 'Ірина',
+    city: 'Варшава',
+    roomId: 'choreography',
+    altRooms: ['choreography'],
+    x: 460,
+    y: 410,
+    uniformId: 'cream_retro',
+    memeId: 'prolisok_star',
+    portraitId: 'iryna_braid',
+    gender: 'girl',
+    girlHair: 'braid',
+    boyAccessory: 'tie',
+    footwear: 'black_cheshky',
+    voiceSeed: 'iryna_303',
+    clusterId: null,
+    skill: 0.89,
+  },
+  {
+    id: 'bot_andriy',
+    name: 'Андрій',
+    city: 'Прага',
+    roomId: 'divanchiki',
+    altRooms: ['divanchiki'],
+    x: 440,
+    y: 390,
+    uniformId: 'navy_classic',
+    memeId: 'pelmeni_today',
+    portraitId: 'andrii_wave',
+    gender: 'boy',
+    girlHair: 'braid',
+    boyAccessory: 'bowtie',
+    footwear: 'skis',
+    voiceSeed: 'andriy_606',
+    clusterId: 'sofa_left',
+    skill: 0.78,
+  },
+  {
     id: 'bot_olena',
     name: 'Олена',
     city: 'Київ',
@@ -98,25 +136,6 @@ const BOT_TEMPLATES = [
     voiceSeed: 'maksym_202',
     clusterId: null,
     skill: 0.8,
-  },
-  {
-    id: 'bot_iryna',
-    name: 'Ірина',
-    city: 'Варшава',
-    roomId: 'choreography',
-    altRooms: ['choreography'],
-    x: 460,
-    y: 410,
-    uniformId: 'cream_retro',
-    memeId: 'prolisok_star',
-    portraitId: 'iryna_braid',
-    gender: 'girl',
-    girlHair: 'braid',
-    boyAccessory: 'tie',
-    footwear: 'black_cheshky',
-    voiceSeed: 'iryna_303',
-    clusterId: null,
-    skill: 0.89,
   },
   {
     id: 'bot_dmytro',
@@ -157,25 +176,6 @@ const BOT_TEMPLATES = [
     skill: 0.87,
   },
   {
-    id: 'bot_andriy',
-    name: 'Андрій',
-    city: 'Прага',
-    roomId: 'divanchiki',
-    altRooms: ['divanchiki', 'campfire'],
-    x: 440,
-    y: 390,
-    uniformId: 'navy_classic',
-    memeId: 'pelmeni_today',
-    portraitId: 'andrii_wave',
-    gender: 'boy',
-    girlHair: 'braid',
-    boyAccessory: 'bowtie',
-    footwear: 'skis',
-    voiceSeed: 'andriy_606',
-    clusterId: 'sofa_left',
-    skill: 0.78,
-  },
-  {
     id: 'bot_taras',
     name: 'Тарас',
     city: 'Одеса',
@@ -195,6 +195,30 @@ const BOT_TEMPLATES = [
     skill: 0.81,
   },
 ];
+
+function resolveBotCount() {
+  try {
+    if (typeof window === 'undefined' || !window.location) return 0;
+    const params = new URLSearchParams(window.location.search || '');
+    const raw = params.get('bots');
+    if (raw !== null && raw.trim() !== '') {
+      const parsed = Number.parseInt(raw, 10);
+      if (Number.isInteger(parsed)) {
+        return Math.max(0, Math.min(BOT_TEMPLATES.length, parsed));
+      }
+    }
+    const host = window.location.hostname || '';
+    const isLocal =
+      window.location.protocol === 'file:' ||
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '::1' ||
+      host === '[::1]';
+    return isLocal ? 2 : 0;
+  } catch (_) {
+    return 0;
+  }
+}
 
 function mulberry32(seed) {
   let a = (Number(seed) || 1) >>> 0;
@@ -448,7 +472,8 @@ export class SimulatedCrowdTransport extends EventTarget {
   }
 
   _initBots() {
-    this.bots = BOT_TEMPLATES.map((tpl) => {
+    const activeTemplates = BOT_TEMPLATES.slice(0, resolveBotCount());
+    this.bots = activeTemplates.map((tpl) => {
       const room = this.rooms[tpl.roomId];
       const safe = room?.safeBounds || DEFAULT_ROOMS.lobby.safeBounds;
       const clampedX = Math.max(safe.minX, Math.min(safe.maxX, tpl.x));
@@ -483,7 +508,7 @@ export class SimulatedCrowdTransport extends EventTarget {
 
     const now = Date.now();
     this._botBrains.clear();
-    BOT_TEMPLATES.forEach((tpl, idx) => {
+    activeTemplates.forEach((tpl, idx) => {
       this._botBrains.set(tpl.id, {
         altRooms: tpl.altRooms,
         skill: tpl.skill,
@@ -797,6 +822,8 @@ export class SimulatedCrowdTransport extends EventTarget {
       this.bots.find((b) => b.roomId === this.localParticipant.roomId) ||
       this.bots.find((b) => b.id === 'bot_iryna') ||
       this.bots[0];
+
+    if (!opponent) return null;
 
     const challengers = [this.localId, opponent.id];
     const waves = buildWaves(seed, 'battle');

@@ -6,7 +6,7 @@
 
 ## Overview
 
-Route every remote participant's microphone through the browser's Web Audio API `PannerNode` over a **LiveKit SFU** so voices pan left/right (`HRTF`) and fade naturally with distance (`inverse` falloff), with a hard mute/unsubscribe cutoff outside hearing range and wall muffling across rooms/corridors.
+Route every remote participant's microphone through the browser's Web Audio API `PannerNode` over a **LiveKit SFU** so voices pan left/right (`HRTF`) and fade naturally with distance (`inverse` falloff), with a hard unsubscribe cutoff outside hearing range, wall muffling across rooms/corridors, crossfading ambient sound layers, and an optional host **Stage Broadcast** override (e.g., on stage in `Актовий зал`).
 
 ## Pros & Cons
 
@@ -33,6 +33,8 @@ Route every remote participant's microphone through the browser's Web Audio API 
 - **Token API ($0, no secrets in `public/`):** LiveKit needs a tiny (~25-line) token-signing endpoint holding the API secret — run it free on a **Cloudflare Worker** (100k req/day free), **Vercel Function**, or directly on Orion.
 - **Physics tuning:** Map `(dx, dy)` to `(positionX, 0, positionZ)`; tune `refDistance` (100% volume arm's-length) and `rolloffFactor` so neighboring groups don't bleed.
 - **No distant audio routing (hard requirement):** Join with `autoSubscribe: false` and dynamically subscribe/unsubscribe remote audio tracks based on distance + room walls (with a small hysteresis buffer, e.g. subscribe at `≤ R`, unsubscribe at `> R + margin`, to avoid flapping at the edge). Distant voices must **not** be streamed or decoded at all — not just muted to gain `0`.
-- **Room & corridor attenuation:** Apply a wall-muffle multiplier (extra gain drop and/or gentle low-pass filter) when two users are in different rooms separated by walls/corridors so Party House music doesn't bleed into the Campfire.
+- **Room, sofa & corridor attenuation:** Apply a wall-muffle multiplier (extra gain drop and/or gentle low-pass filter) across walls/corridors, tighter `rolloffFactor` inside desk/sofa clusters (`Кабінет 11-Б`, `«Диванчики»`), and voice disabled/tiny local bubble for unregistered white blobs on `Вулиця`.
+- **Ambient audio layers:** Crossfade subtle zone sound beds (street outside, quiet hall ambiance, crackling fire + party music at `Вогнище`) independently from voice so they never drown out conversations.
+- **Stage Broadcast (optional):** Host toggle (from host panel or `Актовий зал` stage) that bypasses distance attenuation temporarily for announcements or toasts.
 - **Chrome quirk:** Attach each incoming WebRTC `MediaStream` track to a muted `<audio>` element even when routed through `PannerNode`, or Chrome may drop audio output.
 - **Echo prevention:** Show a headphone reminder before joining and keep WebRTC echo cancellation (AEC) & noise suppression (NS) enabled.

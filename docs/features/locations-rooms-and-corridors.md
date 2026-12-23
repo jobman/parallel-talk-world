@@ -1,4 +1,4 @@
-# Locations: Rooms, Corridors & Live Tracker
+# Locations: School Rooms, Corridors & Social Hubs
 
 [← Back to Features](../index.md)
 
@@ -6,36 +6,40 @@
 
 ## Overview
 
-Organize the 2.5D venue into themed **locations** connected by **corridors**, plus a compact **Live Room & People Tracker** HUD so everyone can instantly see where the crowd is and jump over:
+A compact 2.5D school campus designed so **10–20 classmates** don't scatter across empty rooms. Most rooms start closed behind locked doors; a **host panel** unlocks them sequentially along the evening flow:
 
-- **🔥 Campfire:** Cozy story circle with flickering warm glow and an intimate audio bubble for quiet catch-ups.
-- **🍻 Party House:** Lively hangout with optional upbeat background music and pulsing lights for drinks and louder chatter.
-- **🎬 Memories Room:** Photo gallery wall + mini cinema with chairs for throwback clips (see [`memories-room.md`](memories-room.md)).
-- **🚶 Corridors:** Connecting hallways that act as acoustic airlocks between loud and quiet rooms.
-- **📍 Live Room Tracker:** Small corner HUD (e.g., `🔥 Campfire (5) · 🍻 Party House (7) · 🎬 Memories (4) · 🚶 Corridors (2)`) with hoverable names and optional click-to-pan or quick-go.
+- **`Вулиця` & `Реєстрація / Фойє`:** Anonymous white-blob street spawn leading to the school registration desk (see [`onboarding-white-blob-registration.md`](onboarding-white-blob-registration.md)).
+- **`Коридори`:** Connecting hallways with locked/unlocked doors acting as acoustic airlocks.
+- **Nostalgia Checkpoints** *(walk through together first, still good for chatting)*:
+  1. **`Актовий зал`** — throwback photo frames, synced video screening, Principal speech, progress bar & Stage Broadcast ([`room-concert-hall.md`](room-concert-hall.md)).
+  2. **`Хореографічна зала`** — wall barre QTE mini-game + live room leaderboard ([`room-choreography-qte.md`](room-choreography-qte.md)).
+  3. **`Кабінет 11-Б`** — math classroom, desk seating & youth book cover gallery ([`room-11b-classroom.md`](room-11b-classroom.md)).
+- **Main Social Hubs** *(final open hangouts)*:
+  4. **`«Диванчики»`** — long, bright sunlit common hall full of sofas and flowers; primary open hangout with sofa-cluster audio zones that gently reduce bleed from neighboring sofas.
+  5. **`Вогнище`** — circular outdoor night area at some walking distance from the school building, centered on an animated campfire for late-night drinks, music ambiance, and radial group chats.
+- **Sidebar Roster & Live Room Tracker:** Shows headcounts per room, who is where, and one-click walk/teleport/follow to a friend.
 
 ## Pros & Cons
 
 ### Pros
-- Lets ~20 classmates naturally split by mood (loud music vs. cozy stories vs. watching photos/clips).
-- Corridors cleanly separate acoustic vibes so Party House music never ruins a Campfire conversation.
-- The tracker solves the #1 multi-room problem: *"where did everyone go?"*
-- Data-driven room zones make adding another location later quick and low-risk.
+- Nostalgia rooms give a fun shared journey before opening into `«Диванчики»` and `Вогнище`.
+- Sequential door unlocking prevents early arrivals from splitting into tiny empty rooms.
+- Corridors + wall muffling keep audio vibes cleanly separated (e.g., video hall vs. quiet classroom vs. outdoor campfire).
+- Live roster answers *"where did everyone go?"* at a glance.
 
 ### Cons
-- Too many rooms will dilute ~20 people into empty corners — better to keep the core venue compact (3 main rooms + corridors).
-- Each room needs its own floorplan art, props, and wall/doorway coordinates.
-- Requires coordinated audio rules (wall muffling + optional per-room ambient music crossfade).
+- Keeping the campus cohesive means crafting distinct art and zone/door definitions for each room.
+- Host needs a simple UI toggle to unlock doors at the right moment (or a fallback "unlock all" button).
 
 ## Alternatives
 
-- **Single continuous pannable map with corridors (recommended):** One shared coordinate space; rooms are simple named zone polygons + wall colliders. Walking through corridors fades voices smoothly, and the tracker is just a tiny point-in-zone count.
-- **Separate room scenes with doorway portals:** Each room loads its own screen with a fade transition when stepping into a door. Cleanest visual/audio isolation and smaller per-room assets, but loses the full-venue overview and smooth hallway eavesdropping.
-- **Continuous map + Room Tracker fast-travel:** Walk corridors normally *or* click a room in the tracker to auto-walk / jump straight to its doorway.
+- **Single continuous pannable map with lockable doors (recommended):** One shared coordinate space; rooms are named zone polygons + wall colliders. Smooth hallway audio fades, trivial point-in-zone headcounts, and a clear path from `Вулиця` to `Вогнище`.
+- **Separate room scenes with doorway portals:** Each room loads as its own screen. Smaller per-room art and strict isolation, but loses the campus map overview and hallway eavesdropping.
+- **Continuous map + sidebar fast-travel:** Walk corridors normally *or* click a friend/room in the sidebar roster to auto-walk or warp over.
 
 ## Constraints
 
-- **Scale (up to 20 users, ~10 typical):** Stick to **3 main rooms** plus corridors so even ~10 people feel lively (~3–4 per room, or 4–7 when near 20) rather than spread thin.
-- **Data-driven map config:** Define rooms, corridors, doorways, chair/spawn slots, and ambient tracks in a single JSON config so adding/tweaking locations doesn't require rewriting movement or tracker code.
-- **Acoustic isolation:** Pair room walls/boundaries with a wall-muffle attenuation multiplier (see [`audio-real-voice-physics.md`](audio-real-voice-physics.md)) so sounds don't bleed across walls.
-- **UI footprint:** Keep the Live Room Tracker collapsible and unobtrusive on smaller screens.
+- **Scale (up to 20 users, ~10 typical):** Keep the room count capped at these core spaces (3 nostalgia checkpoints + 2 social hubs) so groups stay lively.
+- **Data-driven map config:** Define rooms, corridors, doors (`locked`/`unlocked`), sofa/desk seats, and ambient tracks in one JSON config.
+- **Host unlock sync:** Broadcast room lock/unlock state via LiveKit Data Channels (and/or room metadata so late joiners immediately see which doors are open).
+- **UI language:** **100% Ukrainian** room names, door tooltips, and roster labels.

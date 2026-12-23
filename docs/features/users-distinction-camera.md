@@ -6,7 +6,7 @@
 
 ## Overview
 
-Make every classmate instantly recognizable across the map (distinct colors, readable name pills, initials/photo fallback, speaking glow/halo) and render live webcams cleanly and smoothly without melting laptops or blowing through bandwidth.
+Make every classmate instantly recognizable across the school campus — starting as anonymous **white human blobs** on `Вулиця`, then switching at `Реєстрація` into custom **school-uniform avatars** with **past class meme badges**, distinct colors, readable name pills, optional short status tags (e.g., current city), and speaking glow/halos — while rendering live webcams smoothly without melting laptops or blowing through free-tier minutes.
 
 ## Pros & Cons
 
@@ -31,4 +31,4 @@ Make every classmate instantly recognizable across the map (distinct colors, rea
 - **Scale (up to 20 users, ~10 typical) — selective subscription:** **Never subscribe to all remote video tracks at once.** Reuse the same `autoSubscribe: false` proximity logic as audio — dynamically subscribe only to users inside your hearing/view radius (cap at ~4–6 closest video tracks) and unsubscribe when out of range.
 - **Bandwidth & LiveKit quota:** Enable LiveKit **Simulcast + Dynacast** with conservative low-res tiers (`180p–360p`, `15–20 fps`) for group chat bubbles so mobile/Wi-Fi users stay smooth and free-tier minutes last longer.
 - **Smooth rendering:** Mount `<video>` tags in a normal HTML/DOM overlay (`object-fit: cover`, `playsInline`, `muted` on the visual element) instead of drawing video frames onto `<canvas>` every frame.
-- **Visual distinction for 20 users:** Use a high-contrast distinct color palette (not just hue shifts), always-readable name tags (with optional graduation nickname / "where I am now" subtitle), and a clear audio-level ring for active speakers.
+- **Visual distinction for up to 20 users:** Use a high-contrast distinct color palette (not just hue shifts), always-readable name tags with optional status subtitle (e.g., current city), school-uniform/meme cosmetics, and a clear audio-level ring for active speakers. Keep UI labels in **Ukrainian**.

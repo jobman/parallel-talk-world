@@ -1,4 +1,4 @@
-# User Map Movement & Room Transitions
+# User Map Movement, Transitions & Social Polish
 
 [← Back to Features](../index.md)
 
@@ -6,29 +6,30 @@
 
 ## Overview
 
-Smooth movement across rooms and corridors using **WASD / arrow keys** or **click/tap-to-move**, paired with smart corridor navigation, gentle camera follow (+ *whole venue* zoom-out toggle), and crisp transition feedback when crossing doorways (audio wall-muffle fade, ambient lighting/music crossfade, and a subtle *"Entered Campfire"* toast). Clicking a room in the Live Room Tracker can optionally auto-walk or jump you to its entrance.
+Smooth **free diagonal movement** (WorkAdventure style, not robotic 4-way grid) using **WASD / arrow keys** or **click/tap-to-move**, paired with corridor pathfinding, damped camera follow (+ *whole campus* zoom-out toggle), locked-door collisions, ambient audio crossfades across rooms (street ↔ corridors ↔ `«Диванчики»` ↔ crackling fire at `Вогнище`), **one-click friend teleport/follow** from the sidebar roster, and **floating ephemeral emoji reactions** (`👏`, `😂`, `🥂`) above avatars.
 
 ## Pros & Cons
 
 ### Pros
-- Supports keyboard gamers (WASD/arrows), trackpad/tablet users (click-to-move), and impatient partygoers (tracker quick-go).
-- Walking through corridors preserves organic eavesdropping and *"hey, come grab a drink!"* moments.
-- Smooth camera follow and doorway audio/music crossfades make switching rooms feel intentional and polished.
+- Supports keyboard habits (WASD/arrows), trackpad/tablet users (click-to-move), and latecomers (sidebar teleport/follow).
+- Smooth hallway movement preserves organic walk-by chats and room-to-room ambient crossfades.
+- Ephemeral emoji reactions let everyone react to the Principal's speech, videos, or QTE runs without interrupting voice.
 
 ### Cons
-- Multi-room walls and corridors require collision checks and pathfinding so click-to-move doesn't slam into walls.
-- Awkwardly narrow doorways can cause avatars to visually clump together.
-- Keyboard movement can accidentally fire while typing in inputs/modals if not guarded.
+- Multi-room walls, corridors, and locked doors need collision checks + pathfinding so click-to-move doesn't slam into walls.
+- Narrow doorways can cause avatars to visually clump together.
+- Keyboard movement must pause whenever typing in inputs or playing the Choreography QTE.
 
 ## Alternatives
 
-- **Continuous map + simple corridor pathfinding (recommended):** Keep one shared coordinate space with coarse-grid A* or doorway waypoints so clicking inside another room walks you smoothly through the hallway. Sync `{x, y, roomId}` over LiveKit Data Channels.
-- **Doorway portal fade transitions:** Walking onto a doorway mat triggers a short fade and teleports you into the target room scene. Zero cross-room pathfinding needed, but loses smooth hallway sound transitions.
-- **Hybrid continuous map + tracker fast-travel:** Normal walking through corridors plus a one-click *"Go to room"* shortcut from the Room Tracker that either auto-walks or jumps straight to an open spawn spot near the entrance.
+- **Continuous map + simple corridor pathfinding (recommended):** One shared coordinate space with coarse-grid A* or doorway waypoints so clicking inside another unlocked room walks smoothly down the hall. Sync `{x, y, roomId, avatarState, isSpeaking}` over LiveKit Data Channels.
+- **Doorway portal fade transitions:** Walking onto a doorway mat fades straight into the next room scene. Zero cross-room pathfinding needed, but loses smooth hallway audio transitions.
+- **Hybrid continuous map + sidebar teleport/follow:** Walk normally through corridors *plus* one-click warp/follow from the sidebar roster.
 
 ## Constraints
 
-- **Scale (~20 users):** Sync via **LiveKit Data Channels** — lossy/unreliable ~10–15 Hz while moving plus reliable packets on stop, join, and room change (zero extra WebSocket server needed on static Orion hosting). Client-side interpolation hides network jitter. *(Note: standalone hosted PartyKit shut down Oct 23, 2026; avoid adding Colyseus/PartyServer unless we need authoritative physics.)*
-- **Doorway & wall geometry:** Make corridors/doorways wide enough for 2–3 avatars side-by-side so guests never visually jam entrances; clamp avatars inside walkable zones.
-- **Cross-room transition cues:** Crossfade room ambient audio (e.g., campfire crackle ↔ party house music) and wall-muffle filter smoothly over ~0.3–0.8s when crossing a doorway — no harsh volume pops.
-- **Anti-stacking & input safety:** Add gentle avatar separation / chair-slot snapping inside rooms, disable WASD/arrows when inputs/modals have focus, and keep camera follow damped so panning doesn't cause motion sickness.
+- **Scale (up to 20 users, ~10 typical):** Sync via **LiveKit Data Channels** — lossy/unreliable ~10–15 Hz while moving, plus reliable packets on stop, join, room change, and emoji reactions (zero extra WebSocket server on Orion). Client-side interpolation hides jitter. *(Note: standalone hosted PartyKit shut down Oct 23, 2026.)*
+- **Doorway & lock geometry:** Make corridors/doorways 2–3 avatars wide; clamp movement to walkable zones and show a clear Ukrainian tooltip on locked doors.
+- **Transition crossfades:** Smoothly crossfade wall-muffle filters and per-zone ambient sound layers over ~0.3–0.8s when crossing doorways.
+- **Input safety:** Disable WASD/arrows whenever an input/modal is focused or while the Choreography QTE mini-game is active.
+- **UI language:** **100% Ukrainian** toasts, door messages, and sidebar roster actions.

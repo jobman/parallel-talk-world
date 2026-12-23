@@ -44,6 +44,8 @@ To add a feature, drop a new `.md` file in [`features/`](features/) (copy [`_tem
 | `4` | [`«Диванчики»`](features/locations-rooms-and-corridors.md) | Main Social Hub | Long bright hall with sofas & flowers | Primary open hangout; sofa-cluster audio zones reduce neighbor bleed |
 | `5` | [`Вогнище`](features/locations-rooms-and-corridors.md) | Final Social Hub | Outdoor night campfire away from school | Drinks & party hangout, animated fire glow, radial voice zone & crackling fire/music bed |
 
+![Forever Young — 15 років випуску (інфографіка)](assets/forever-young-infographic.jpg)
+
 ## Suggested Build Phases
 
 1. **Phase 1 — Core Canvas & Spatial Voice:** 2.5D movement, room boundaries, LiveKit + `PannerNode` proximity audio (`autoSubscribe: false`), and 100% Ukrainian UI shell.

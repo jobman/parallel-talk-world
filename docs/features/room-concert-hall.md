@@ -2,7 +2,7 @@
 
 [← Back to Features](../index.md)
 
-**Status:** NEW
+**Status:** go
 
 ## Overview
 
@@ -37,3 +37,18 @@ The first unlocked nostalgia checkpoint: a virtual school concert hall with a st
 - **Sync & progress bar:** Broadcast `{videoId, playing, positionSec, updatedAt}` and room progress state over LiveKit Data Channels (zero extra backend).
 - **Autoplay & audio mix:** Unlock media playback during the registration click; cap clip volume below voice unless **Stage Broadcast** is active.
 - **UI language:** **100% Ukrainian** labels, speech captions/dialogs, and controls.
+
+## Current State (Prototype v1)
+
+### Done
+- Implemented in `public/js/activities/concert-hall.js` with compact circular hotspot pins and persistent green checkmarks (`fy_activity_progress_v1`).
+- Scripted motivational **Principal speech** with progress bar.
+- Synced `<video>` screening player wired to placeholder clip (`public/assets/media/concert_reel.mp4`, `480×270`, 18s).
+- **5-photo throwback gallery** lightbox with thumbnail strip and `✓` checkmarks on viewed photos.
+- Removed Host Stage Broadcast button from the activity header when the `Ведучий` panel was dropped.
+
+### Not Yet Done
+- **Replace dummy assets:** swap placeholder `photo_1.jpg`–`photo_5.jpg` and `concert_reel.mp4` with consented real class photos and an externally hosted/CDN video (avoid committing large/copyrighted videos into `public/`).
+- **Re-render `public/assets/rooms/concert_hall.jpg`** with real painted exit doors & doormats (`Фойє`, `Диванчики`, `Танцзал`).
+- Decide whether **Stage Broadcast** should stay dropped or return as an optional podium-only mic override for announcements/toasts.
+- Real multi-viewer video sync testing over LiveKit Data Channels.

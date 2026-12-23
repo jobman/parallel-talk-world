@@ -2,7 +2,7 @@
 
 [← Back to Features](../index.md)
 
-**Status:** NEW
+**Status:** go
 
 ## Overview
 
@@ -39,3 +39,17 @@ All user-facing UI, room names, buttons, dialogs, tooltips, errors, and agenda i
 - **Base path & assets:** Compress all illustrated floorplan art, props, and SVGs (WebP/PNG) and reference them via relative paths or `/parallel-talk-world/`.
 - **Performance:** Keep ambient effects lightweight (CSS animations or low-cost canvas particles) so older laptops stay cool alongside WebRTC audio/video.
 - **Responsive view:** Support smooth pan/zoom plus quick toggles (*follow me* / *whole campus*).
+
+## Current State (Prototype v1)
+
+### Done
+- Adopted **Option B** (colored pencil + warm watercolor wash, ~45° isometric cutaway) across all 7 rooms (`1440×810` compressed JPEGs in `public/assets/rooms/`).
+- Implemented full-bleed stage (`#stage-world` inside `.stage-viewport`) with cover-zoom `ResizeObserver` scaling and clamped camera pan following the local avatar.
+- Replaced doorway text pills with colored-pencil/watercolor SVG doors (indoor arched wooden doors) and rustic wooden garden archway gates (outdoor links via `isOutdoor`).
+- Added a crisp dashed 2.5D floor ellipse hearing-reach ring (`0.62` perspective ratio) with a `Лінія` visibility checkbox (`localStorage: fy_show_ring_v1`).
+- Slim Ukrainian top HUD (`44px`), slim bottom dock (`46px`), minimized right room-icon rail (`56px`), and compact `28×28px` circular hotspot pins with green `✓` / amber `•` corner badges.
+
+### Not Yet Done
+- **Re-render 4 interior room backgrounds with real architectural doors & doormats:** `public/assets/rooms/divanchiki.jpg`, `concert_hall.jpg`, `choreography.jpg`, and `classroom_11b.jpg` do not yet have painted doors/corridor openings in the background artwork (so SVG door icons currently sit over walls, plants, or sofas). Blocked temporarily on image-generation quota cooldown. (`street.jpg`, `lobby.jpg`, and `campfire.jpg` already have natural doors/doormats/trails.)
+- Once those 4 rooms are re-rendered tightly edge-to-edge, ease `getRoomCropZoom()` in `public/js/app.js` (e.g., to `1.02`) so edge-placed doors are never cropped, and recalibrate `public/js/config/rooms.js` coordinates.
+- Optional *whole campus* overview zoom-out toggle is not implemented yet.

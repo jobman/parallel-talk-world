@@ -2,7 +2,7 @@
 
 [← Back to Features](../index.md)
 
-**Status:** NEW
+**Status:** go
 
 ## Overview
 
@@ -32,3 +32,15 @@ Make every classmate instantly recognizable across the school campus — startin
 - **Bandwidth & LiveKit quota:** Enable LiveKit **Simulcast + Dynacast** with conservative low-res tiers (`180p–360p`, `15–20 fps`) for group chat bubbles so mobile/Wi-Fi users stay smooth and free-tier minutes last longer.
 - **Smooth rendering:** Mount `<video>` tags in a normal HTML/DOM overlay (`object-fit: cover`, `playsInline`, `muted` on the visual element) instead of drawing video frames onto `<canvas>` every frame.
 - **Visual distinction for up to 20 users:** Use a high-contrast distinct color palette (not just hue shifts), always-readable name tags with optional status subtitle (e.g., current city), school-uniform/meme cosmetics, and a clear audio-level ring for active speakers. Keep UI labels in **Ukrainian**.
+
+## Current State (Prototype v1)
+
+### Done
+- Implemented in `public/js/engine/avatar-renderer.js` (`AvatarLayer` + exported `buildUniformBodySvg`, `buildGirlHairSvg`).
+- Anonymous white watercolor blob → full custom SVG classmate avatar with 4 uniform palettes, gender silhouettes (pleated skirt + `Коса`/`Гулька` overlay; trousers + `Метелик`/`Краватка`), and 3 footwear options (`Лижі`, `Червоні чоботи`, `Чорні танцювальні чешки`).
+- Closed the small head-to-collar gap on registered avatars (`.fy-head-wrap` `top: 8%`, seated `top: 16%`).
+- Circular head slot supporting **local live mirrored webcam `<video>`**, uploaded photo, or 6 watercolor SVG portraits; plus speaking halo, mute badge, meme lapel badge, and name/city pills.
+
+### Not Yet Done
+- **Mount remote WebRTC `<video>` tracks** inside remote avatar head slots (and/or a "Nearby Group" video strip) with the `~4–6` closest-peer subscription cap.
+- Test LiveKit Simulcast + Dynacast (`180p–360p`, `15–20 fps`) under real multi-user load.

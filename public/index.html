@@ -1,22 +1,246 @@
 <!doctype html>
-<html lang="ru">
-<meta charset="utf-8">
-<meta name="theme-color" content="#101326">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Parallel Talk World</title>
-<style>
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:#101326;color:#f7f4ec;font:18px system-ui}
-main{width:min(85vw,780px)}
-h1{font-size:clamp(46px,10vw,115px);line-height:.94;letter-spacing:-.065em;margin:.4em 0}
-p{color:#bac1da}
-svg{width:96px}
-</style>
-<main>
-<svg viewBox="0 0 100 64" aria-hidden="true">
-<path fill="#9887ff" d="M0 24a24 24 0 0 1 24-24h13a24 24 0 0 1 0 48H19L4 60V37Z"/>
-<path fill="#69eed0" d="M100 28a24 24 0 0 0-24-24H63a24 24 0 0 0 0 48h18l15 12V41Z"/>
-</svg>
-<h1>Parallel<br>Talk World</h1>
-<p>Проект в разработке</p>
-</main>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6efe2">
+  <title>Forever Young — Зустріч випускників 11-Б</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Slim Top HUD Bar -->
+    <header class="hud-top" aria-label="Стан локації">
+      <div class="hud-brand-group">
+        <div class="brand-mark" aria-hidden="true">FY</div>
+        <h1 class="brand-title">Forever Young</h1>
+      </div>
+
+      <div id="top-room-badge" class="top-room-badge" aria-live="polite">
+        <span id="top-room-icon" aria-hidden="true">🏫</span>
+        <span id="top-room-name">Вулиця</span>
+        <span id="top-room-progress" class="top-progress-chip">0/12 ✓</span>
+      </div>
+
+      <div class="hud-status-group">
+        <div id="audio-status-pill" class="status-pill is-silent" title="Скільки людей зараз у радіусі чутності">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="audio-status-text">Поруч: 0</span>
+        </div>
+        <button id="sidebar-toggle-btn" class="hud-icon-btn" type="button" aria-expanded="false" aria-controls="sidebar" title="Розгорнути або згорнути панель">
+          <span id="sidebar-toggle-icon" aria-hidden="true">◀</span>
+          <span class="hud-btn-label" id="sidebar-toggle-label">Меню</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace (maximum stage room!) -->
+    <main class="workspace">
+      <section class="stage-column" aria-label="Інтерактивна сцена школи">
+        <div id="stage-frame" class="stage-frame">
+          <div id="stage-viewport" class="stage-viewport" tabindex="0" aria-label="Мапа локації. Керуйте клавішами WASD або стрілками, або клацніть для переходу.">
+            <div id="stage-world" class="stage-world">
+              <img id="room-bg" class="room-bg" alt="" draggable="false">
+              <div id="room-atmosphere" class="room-atmosphere" aria-hidden="true"></div>
+              <div id="hotspot-layer" class="hotspot-layer"></div>
+              <div id="avatar-layer" class="avatar-layer"></div>
+            </div>
+
+            <!-- Proximity interaction prompt -->
+            <button id="interact-prompt" class="interact-prompt hidden" type="button">
+              <kbd>E</kbd>
+              <span id="interact-prompt-text">Взаємодіяти</span>
+            </button>
+
+            <!-- Doorway crossfade overlay -->
+            <div id="room-transition" class="room-transition" aria-hidden="true">
+              <div class="transition-card">
+                <div class="transition-eyebrow">Перехід</div>
+                <div id="room-transition-name" class="transition-name">«Диванчики»</div>
+              </div>
+            </div>
+
+            <!-- Cozy Enter Overlay -->
+            <div id="enter-overlay" class="enter-overlay" role="dialog" aria-modal="true" aria-labelledby="enter-title">
+              <div class="enter-card paper-card">
+                <div class="enter-badge">Зустріч 11-Б • 15 років разом</div>
+                <h2 id="enter-title" class="enter-title">Forever Young</h2>
+                <p class="enter-lead">
+                  Затишний вечір спогадів у нашій школі: зареєструйтеся у <strong>«Фойє»</strong> та вільно гуляйте
+                  між <strong>«Актовим залом»</strong>, <strong>«Танцзалом»</strong>, <strong>«11-Б»</strong>,
+                  <strong>«Диванчиками»</strong> і нічним <strong>«Вогнищем»</strong>.
+                </p>
+
+                <div class="headphone-note">
+                  <span class="headphone-icon" aria-hidden="true">🎧</span>
+                  <div>
+                    <strong>Одягніть навушники, щоб не було луни!</strong>
+                    <span>Просторовий звук увімкнеться одразу після натискання кнопки нижче.</span>
+                  </div>
+                </div>
+
+                <div id="returning-profile-box" class="returning-profile-box hidden">
+                  <div class="returning-avatar-wrap">
+                    <div id="returning-avatar-preview" class="returning-avatar-preview"></div>
+                  </div>
+                  <div class="returning-info">
+                    <div class="returning-label">Ваш збережений бейдж:</div>
+                    <strong id="returning-name">Випускник</strong>
+                    <span id="returning-city"></span>
+                  </div>
+                  <button id="edit-profile-btn" class="btn btn-soft btn-sm" type="button">Змінити</button>
+                </div>
+
+                <div class="enter-actions">
+                  <button id="enter-btn" class="btn btn-primary btn-lg" type="button">
+                    Увійти у Forever Young
+                  </button>
+                  <button id="quick-reenter-btn" class="btn btn-sage btn-lg hidden" type="button">
+                    Швидкий вхід у Фойє
+                  </button>
+                </div>
+
+                <p class="enter-controls-hint">
+                  <kbd>WASD</kbd> / стрілки або клік по підлозі • <kbd>E</kbd> — дія • <kbd>M</kbd> — мікрофон
+                </p>
+              </div>
+            </div>
+
+            <!-- Subtle bottom-left hint -->
+            <div class="stage-mini-hint" aria-hidden="true">
+              <span>Клік або <kbd>WASD</kbd></span>
+              <span>•</span>
+              <span><kbd>E</kbd> дія</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Collapsible Sidebar (starts minimized to compact Room-Icon Rail!) -->
+      <aside id="sidebar" class="sidebar paper-card is-minimized" aria-label="Навігація та учасники">
+        <!-- Always-visible slim room icon rail -->
+        <div class="room-rail" aria-label="Швидкий перехід між кімнатами">
+          <button id="rail-expand-btn" class="rail-btn rail-toggle" type="button" title="Розгорнути меню">
+            <span id="rail-expand-icon" aria-hidden="true">◀</span>
+          </button>
+
+          <div id="room-rail" class="room-rail-list"></div>
+
+          <button id="rail-roster-btn" class="rail-btn rail-roster-btn" type="button" title="Показати список учасників">
+            <span aria-hidden="true">👥</span>
+            <span id="rail-total-count" class="rail-count-badge">0</span>
+          </button>
+        </div>
+
+        <!-- Expandable drawer (hidden when minimized) -->
+        <div id="sidebar-drawer" class="sidebar-drawer">
+          <div class="sidebar-tabs" role="tablist" aria-label="Розділи панелі">
+            <button class="sidebar-tab active" type="button" role="tab" aria-selected="true" data-tab="participants">
+              Учасники <span id="roster-total-count" class="tab-count">0</span>
+            </button>
+            <button class="sidebar-tab" type="button" role="tab" aria-selected="false" data-tab="agenda">
+              Чекліст <span id="checklist-total-count" class="tab-count">0/12</span>
+            </button>
+          </div>
+
+          <div class="sidebar-body">
+            <!-- Tab 1: Participants -->
+            <div id="tab-participants" class="tab-panel active" role="tabpanel">
+              <div id="roster-list" class="roster-list"></div>
+            </div>
+
+            <!-- Tab 2: Activity Checklist + hidden LiveKit settings -->
+            <div id="tab-agenda" class="tab-panel" role="tabpanel">
+              <div class="panel-intro">
+                <h3>Маршрут і активності</h3>
+                <p>Зелена галочка ✓ зберігається у вашому браузері.</p>
+              </div>
+              <div id="agenda-locked-note" class="callout-card hidden">
+                <span aria-hidden="true">📝</span>
+                <div>
+                  <strong>Спочатку реєстрація!</strong>
+                  <p>Заповніть бейдж у «Фойє», щоб вільно гуляти всією школою.</p>
+                </div>
+              </div>
+              <div id="checklist-list" class="checklist-list"></div>
+
+              <details class="host-section livekit-details">
+                <summary>LiveKit (для мультиплеєру)</summary>
+                <form id="livekit-form" class="livekit-form">
+                  <label class="field-label">
+                    <span>URL сервера</span>
+                    <input id="livekit-url" type="url" class="text-input" placeholder="wss://your-project.livekit.cloud">
+                  </label>
+                  <label class="field-label">
+                    <span>Token Endpoint</span>
+                    <input id="livekit-token-endpoint" type="url" class="text-input" placeholder="https://example.org/api/token">
+                  </label>
+                  <div id="livekit-status" class="livekit-status">Режим: демо-натовп (локально)</div>
+                  <button id="livekit-connect-btn" class="btn btn-sage btn-block btn-sm" type="submit">Підключити</button>
+                </form>
+              </details>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Slim Bottom Action Dock -->
+    <footer class="hud-dock" aria-label="Панель дій">
+      <div class="dock-group dock-controls">
+        <button id="mic-btn" class="dock-btn" type="button" aria-pressed="false" title="Мікрофон (M)">
+          <span class="dock-icon" id="mic-icon" aria-hidden="true">🎙️</span>
+          <span class="dock-label" id="mic-label">Мікрофон</span>
+          <span class="mic-meter" aria-hidden="true"><span id="mic-meter-fill" class="mic-meter-fill"></span></span>
+        </button>
+
+        <button id="cam-btn" class="dock-btn" type="button" aria-pressed="false" title="Увімкнути або вимкнути камеру">
+          <span class="dock-icon" aria-hidden="true">📷</span>
+          <span class="dock-label" id="cam-label">Камера</span>
+        </button>
+
+        <div class="radius-segmented" id="radius-control" role="group" aria-label="Радіус звуку (3 позиції)">
+          <span class="radius-icon" title="Радіус чутності" aria-hidden="true">◎</span>
+          <button type="button" class="radius-opt" data-radius-id="small" title="Малий радіус — тільки поруч">Тихо</button>
+          <button type="button" class="radius-opt active" data-radius-id="medium" title="Звичайний радіус розмови">Звич.</button>
+          <button type="button" class="radius-opt" data-radius-id="large" title="Широкий радіус на всю залу">Зал</button>
+          <label class="radius-toggle-check" title="Показати або приховати пунктирну лінію чутності">
+            <input id="ring-visible-checkbox" type="checkbox" checked>
+            <span>Лінія</span>
+          </label>
+        </div>
+
+        <div class="music-control">
+          <button id="music-btn" class="dock-btn" type="button" aria-pressed="false" title="Музика фону">
+            <span class="dock-icon" id="music-icon" aria-hidden="true">🎵</span>
+          </button>
+          <input id="music-volume" class="volume-slider" type="range" min="0" max="1" step="0.02" value="0.35" aria-label="Гучність фонової музики">
+        </div>
+      </div>
+
+      <div class="dock-group dock-reactions" aria-label="Швидкі реакції">
+        <button class="reaction-btn" type="button" data-emoji="👏" aria-label="Оплески">👏</button>
+        <button class="reaction-btn" type="button" data-emoji="😂" aria-label="Сміх">😂</button>
+        <button class="reaction-btn" type="button" data-emoji="🥂" aria-label="Тост">🥂</button>
+        <button class="reaction-btn" type="button" data-emoji="🔥" aria-label="Вогонь">🔥</button>
+        <button class="reaction-btn" type="button" data-emoji="❤️" aria-label="Серце">❤️</button>
+      </div>
+
+      <div class="dock-group dock-context">
+        <button id="activity-btn" class="btn btn-primary btn-sm dock-activity-btn" type="button">
+          <span id="activity-btn-icon" aria-hidden="true">✨</span>
+          <span id="activity-btn-label">Активність</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Reusable modal root -->
+  <div id="modal-root" class="modal-root" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
 </html>

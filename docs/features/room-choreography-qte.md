@@ -2,7 +2,7 @@
 
 [← Back to Features](../index.md)
 
-**Status:** NEW
+**Status:** go
 
 ## Overview
 
@@ -32,3 +32,15 @@ A playful nostalgia mini-game room inspired by the school's choreographic hall (
 - **Budget (\$0) leaderboard:** Sync live scores over LiveKit Data Channels + LiveKit room metadata (or optional free Cloudflare Worker KV if scores must survive a full room restart).
 - **Controls & voice:** Pause map movement while QTE mode is active without muting mic or cutting proximity audio; provide an obvious exit button (`Esc` / close).
 - **Timing fairness:** Use generous timing windows and `requestAnimationFrame` delta time so slower laptops still feel fair.
+
+## Current State (Prototype v1)
+
+### Done
+- Implemented in `public/js/activities/choreography-qte.js` as a **compact floating bottom-right `.qte-docked-panel`** (no full-screen backdrop blur; `148px` falling note track; responsive clearance on narrow viewports).
+- Supports **Group Session** and **1v1 Battle** with deterministic `mulberry32(seed)` 4 escalating waves (`128 BPM`), keyboard (`WASD`/arrows/`Space`) + touch pads, and private Win/Lose/Draw confetti overlay strictly for the 2 challengers.
+- Participating avatars line up automatically along `ROOMS.choreography.barreSlots` facing the painted mirror/barre (`Станок`), performing live `128 BPM` dance animations + reactive directional moves and floating `♪`/`♫` notes.
+- `Рекорди` leaderboard persisted in `localStorage` (`fy_qte_leaderboard_v1`); nearby `Станок` tooltip hides during active QTE play (`is-qte-active`).
+
+### Not Yet Done
+- **Re-render `public/assets/rooms/choreography.jpg`** with real painted exit doors & doormats (`Актовий зал`, `11-Б`, `Диванчики`).
+- Real multi-user LiveKit Data Channel QTE & shared leaderboard sync testing.

@@ -52,7 +52,7 @@ After registering in **`Реєстрація / Фойє`**, there are **no host-
 
 ## Prototype v1 Status & Open Items (Not Done Yet)
 
-Prototype v1 works locally as a zero-build ES6 app in `public/` with a 7-bot simulated crowd, approved Option B watercolor rooms, and 6 custom looping stereo MP3 ambient tracks. The following items are **explicitly NOT done yet**:
+Prototype v1 works locally as a zero-build ES6 app in `public/` with local-only test bots (0 bots on the deployed site, 2 on `localhost`, overridable with `?bots=N`), approved Option B watercolor rooms, and 6 custom looping stereo MP3 ambient tracks. The following items are **explicitly NOT done yet**:
 
 1. **Re-render 4 interior room backgrounds with real architectural doors & doormats *(blocked on image-gen quota cooldown)***:
    - `public/assets/rooms/divanchiki.jpg`, `concert_hall.jpg`, `choreography.jpg`, and `classroom_11b.jpg` do **not** yet have painted doors or corridor openings in the background art — interactive SVG door icons currently sit over walls, plants, or sofas in those 4 rooms.

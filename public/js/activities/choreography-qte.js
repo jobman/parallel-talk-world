@@ -257,6 +257,7 @@ export class ChoreographyQteActivity {
           opponentId: targetId,
           opponentName: opponent?.name || 'Суперник',
         };
+    if (!session) return;
     this._beginRun(session, 'battle', session.opponentId || targetId, session.opponentName || opponent?.name || 'Суперник');
     if (typeof this.onActivityChecked === 'function') this.onActivityChecked('qte_barre');
   }

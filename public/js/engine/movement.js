@@ -197,14 +197,23 @@ export class MovementController {
     }
 
     const rawSpawn = spawnPoint || roomConfig?.spawn || { x: 500, y: 320 };
-    const safe = clampToPoly(rawSpawn.x, rawSpawn.y, this._poly);
+    let safe = clampToPoly(rawSpawn.x, rawSpawn.y, this._poly);
+    safe = pushOutOfObstacles(safe.x, safe.y, this._obstacles);
+    safe = clampToPoly(safe.x, safe.y, this._poly);
     this._x = safe.x;
     this._y = safe.y;
     this._facing = 'down';
 
-    // If spawn happens to overlap a doorway, latch it so leaving requires exiting first
+    // If spawn happens to overlap a doorway or its doormat, latch it so leaving requires exiting first
     for (const door of this._doorways) {
-      if (Math.hypot(this._x - door.x, this._y - door.y) <= (door.radius ?? 44)) {
+      const m = door.doormatRect;
+      const inMat =
+        m &&
+        this._x >= m.x - 16 &&
+        this._x <= m.x + m.w + 16 &&
+        this._y >= m.y - 16 &&
+        this._y <= m.y + m.h + 16;
+      if (inMat || Math.hypot(this._x - door.x, this._y - door.y) <= (door.radius ?? 64) + 18) {
         this._doorLatchId = door.id;
         break;
       }
@@ -381,7 +390,7 @@ export class MovementController {
 
     // Gentle avatar separation when standing (desk/sofa mates stay seated peacefully)
     if (this._seatedId === null && Array.isArray(otherParticipants) && otherParticipants.length > 0) {
-      const minSep = 36;
+      const minSep = 54;
       let sepX = 0;
       let sepY = 0;
       for (const peer of otherParticipants) {

@@ -401,6 +401,12 @@ function handleHotspotTrigger(hs) {
     case 'studio_gear':
       showToast('Килимки, вода і змінні чешки для танцюристів «Проліску» 🩰', 'normal', 2200);
       break;
+    case 'nostalgia_bike':
+      showToast('Той самий велосипед, на якому приїжджали на перші уроки 🚲', 'normal', 2400);
+      break;
+    case 'school_info':
+      showToast('Центральноукраїнський науковий ліцей • 15 років випуску 11-Б 🏫', 'good', 2600);
+      break;
     default:
       triggerContextAction(ROOM_CONTEXT_ACTIONS[state.currentRoomId]?.action);
       break;
@@ -453,8 +459,6 @@ function updateInteractPrompt() {
 }
 
 function getRoomCropZoom(roomId) {
-  if (roomId === 'campfire') return 1.1;
-  if (roomId === 'street') return 1.05;
   if (roomId === 'classroom_11b') return 1.08;
   return 1.06;
 }

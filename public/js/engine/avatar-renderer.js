@@ -95,9 +95,9 @@ function injectStyles() {
 
     .fy-avatar {
       position: absolute;
-      width: 3.5%;
-      min-width: 44px;
-      max-width: 68px;
+      width: 6%;
+      min-width: 64px;
+      max-width: 112px;
       transform: translate(-50%, -88%);
       display: flex;
       flex-direction: column;
@@ -330,8 +330,8 @@ function injectStyles() {
       position: absolute;
       right: -2%;
       bottom: 29%;
-      width: 22px;
-      height: 22px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: #fff9ed;
       border: 1.5px solid #6b4e3c;
@@ -339,7 +339,7 @@ function injectStyles() {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 14px;
       line-height: 1;
       z-index: 4;
     }
@@ -347,8 +347,8 @@ function injectStyles() {
       position: absolute;
       left: -4%;
       top: 0%;
-      width: 20px;
-      height: 20px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: #fdf0ec;
       border: 1.5px solid #a94c42;
@@ -357,13 +357,13 @@ function injectStyles() {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 10px;
+      font-size: 12px;
       z-index: 5;
     }
 
     .fy-name-pill {
       margin-top: 2px;
-      padding: 2px 8px;
+      padding: 3px 10px;
       border-radius: 999px;
       background: rgba(255, 250, 239, 0.94);
       border: 1.5px solid rgba(98, 71, 52, 0.72);
@@ -373,7 +373,7 @@ function injectStyles() {
       align-items: center;
       line-height: 1.1;
       white-space: nowrap;
-      max-width: 148px;
+      max-width: 175px;
       overflow: hidden;
       z-index: 5;
     }
@@ -385,20 +385,20 @@ function injectStyles() {
       box-shadow: 0 0 0 2px rgba(93, 174, 122, 0.35), 0 2px 7px rgba(68, 45, 28, 0.16);
     }
     .fy-name-main {
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 700;
       color: #3f2b1f;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 132px;
+      max-width: 156px;
     }
     .fy-name-city {
-      font-size: 9px;
+      font-size: 10.5px;
       font-weight: 600;
       color: #7d624f;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 132px;
+      max-width: 156px;
     }
 
     /* Compact circular hotspot medallions + tiny doorway chips */
@@ -1334,7 +1334,7 @@ export class AvatarLayer {
 
     const jitterX = (Math.random() - 0.5) * 18;
     burst.style.left = pctX(rec.lastX + jitterX);
-    burst.style.top = pctY(rec.lastY - 58);
+    burst.style.top = pctY(rec.lastY - 96);
 
     this._fxLayer.appendChild(burst);
     setTimeout(() => {
@@ -1350,7 +1350,7 @@ export class AvatarLayer {
     note.textContent = Math.random() < 0.5 ? '♪' : '♫';
     const jitterX = (Math.random() - 0.5) * 28;
     note.style.left = pctX(rec.lastX + jitterX);
-    note.style.top = pctY(rec.lastY - 62);
+    note.style.top = pctY(rec.lastY - 102);
     note.style.color = Math.random() < 0.5 ? '#b6684b' : '#5f8266';
     this._fxLayer.appendChild(note);
     setTimeout(() => {

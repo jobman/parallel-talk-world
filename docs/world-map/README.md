@@ -19,8 +19,8 @@ Current room images float inside 25–40% blank cream paper margins, making room
 | Room coordinate space | `1000 × 562.5` (`562,500 u²`) | **`1600 × 900`** (`1,440,000 u²`, `20m × 11.25m`, `1m = 80u`) | True HD 16:9 precision for image generation & click hitboxes |
 | Outer paper margin | `25%–40%` blank cream | **`0%`** (edge-to-edge full-bleed) | Every pixel is usable room floor, wall, or scenery |
 | Walkable floor share | `16.4%–40.9%` (`street` `16.4%`, `concert_hall` `20.6%`, `campfire` `20.4%`) | **`59.2%–63.1%`** across every room | Comfortable space for 10–20 classmates without crowding |
-| Avatar size | `64 × 88u` (head `43.5u`) | **`56 × 76u`** (head `38u`, shadow `38×12u`) | Realistic proportion against sofas, desks, and `110u`/`170u` doors |
-| Separation radius | `30u` | **`36u`** | Clear shoulder spacing when standing in a conversation circle |
+| Avatar size | `64 × 88u` (head `43.5u` on `1000u`) | **`96 × 132u`** (head `65u`, shadow `65×16u`, `6%` width — calibrated to Concert Hall chairs) | Natural proportion against `80×94u` chairs, sofas, and doors |
+| Separation radius | `30u` | **`54u`** | Clear shoulder spacing when standing in a conversation circle |
 | Single / double doors | Floating `30×38` icon overlay | **`110u` single / `170u` double** painted door + doormat | Real architectural exits clear of plants, sofas, and rugs |
 | Hearing ellipse (`Звич.`) | `135–225u` (on `1000u` wide) | **`145u` (`Тихо`) / `260u` (`Звич.`) / `430u` (`Зал`)** | Balanced room acoustics matching the larger floorplan |
 

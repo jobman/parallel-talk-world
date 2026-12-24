@@ -54,9 +54,9 @@ After registering in **`Реєстрація / Фойє`**, there are **no host-
 
 Prototype v1 works locally as a zero-build ES6 app in `public/` with local-only test bots (0 bots on the deployed site, 2 on `localhost`, overridable with `?bots=N`), approved Option B watercolor rooms, and 6 custom looping stereo MP3 ambient tracks. The following items are **explicitly NOT done yet**:
 
-1. **Finish regenerating the last 2 outdoor room backgrounds (`street.jpg`, `campfire.jpg`) *(blocked on image-gen quota cooldown, ~4h 50m)***:
-   - **Done (5/7 interior rooms regenerated at full-bleed `1600×900` with real painted doors & doormats + direct painted-object hitboxes):** `divanchiki.jpg`, `lobby.jpg`, `concert_hall.jpg`, `choreography.jpg`, and `classroom_11b.jpg` (trimmed full-bleed). `public/` now runs natively on `1600×900` (`56×76u` proportional avatars, zero floating door icon overlays).
-   - **Remaining (2/7 outdoor rooms):** `street.jpg` and `campfire.jpg` still use the earlier Option B isometric/vignette art (scaled to `1600×900` with painted-object hitboxes); regenerate them in the same straight-on `1600×900` full-bleed style once quota resets.
+1. **All 7/7 room backgrounds regenerated at full-bleed `1600×900` *(completed)*:**
+   - All 7 rooms (`street.jpg`, `lobby.jpg`, `concert_hall.jpg`, `choreography.jpg`, `classroom_11b.jpg`, `divanchiki.jpg`, `campfire.jpg`) now use full-bleed Option B colored-pencil + watercolor artwork with real painted doors/gates, woven doormats, and direct painted-object hitboxes (`hitRect` / `doormatRect`) — zero floating door icon overlays.
+   - Avatars scaled up to **`96×132u`** (`6%` width, `65u` head, `54u` separation) calibrated against the painted Concert Hall chairs (`80×94u`).
 2. **Live multiplayer backend (`$0` LiveKit token API) & real multi-user testing:**
    - `LiveKitTransport` (`autoSubscribe: false`) is implemented in `public/js/engine/transport.js` and tucked under `<details>` in the `Чекліст` drawer, **but no token-signing Cloudflare Worker/API is deployed yet**.
    - Remote WebRTC `<video>` tracks are **not yet mounted** inside remote avatars / a nearby video strip (only the local camera preview renders inside the local avatar head slot today).

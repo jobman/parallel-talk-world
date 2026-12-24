@@ -56,6 +56,26 @@ function pushOutOfObstacles(x, y, obstacles) {
   let nx = x;
   let ny = y;
   for (const obs of obstacles) {
+    if (obs.rect) {
+      const r = obs.rect;
+      const pad = 12;
+      const left = r.x - pad;
+      const right = r.x + r.w + pad;
+      const top = r.y - pad;
+      const bottom = r.y + r.h + pad;
+      if (nx > left && nx < right && ny > top && ny < bottom) {
+        const dLeft = nx - left;
+        const dRight = right - nx;
+        const dTop = ny - top;
+        const dBottom = bottom - ny;
+        const m = Math.min(dLeft, dRight, dTop, dBottom);
+        if (m === dBottom) ny = bottom;
+        else if (m === dTop) ny = top;
+        else if (m === dLeft) nx = left;
+        else nx = right;
+      }
+      continue;
+    }
     const dx = nx - obs.x;
     const dy = ny - obs.y;
     const dist = Math.hypot(dx, dy);
@@ -124,7 +144,7 @@ export class MovementController {
     this._inputLocked = false;
     this._doorCooldownMs = 0;
     this._doorLatchId = null;
-    this._speed = 192; // world units / second
+    this._speed = 295; // world units / second (1600x900 scale)
 
     this._pressed = new Set();
     this._boundKeyDown = (e) => this._handleKeyDown(e);
@@ -361,7 +381,7 @@ export class MovementController {
 
     // Gentle avatar separation when standing (desk/sofa mates stay seated peacefully)
     if (this._seatedId === null && Array.isArray(otherParticipants) && otherParticipants.length > 0) {
-      const minSep = 30;
+      const minSep = 36;
       let sepX = 0;
       let sepY = 0;
       for (const peer of otherParticipants) {
@@ -390,10 +410,16 @@ export class MovementController {
     this._vy = dt > 1e-4 ? (this._y - prevY) / dt : 0;
     this._moving = Math.hypot(this._vx, this._vy) > 6;
 
-    // Release doorway latch once player moves outside its radius
+    // Release doorway latch once player moves outside its radius & doormat
     if (this._doorLatchId) {
       const latched = this._doorways.find((d) => d.id === this._doorLatchId);
-      if (!latched || Math.hypot(this._x - latched.x, this._y - latched.y) > (latched.radius ?? 44) + 12) {
+      const inMat =
+        latched?.doormatRect &&
+        this._x >= latched.doormatRect.x - 16 &&
+        this._x <= latched.doormatRect.x + latched.doormatRect.w + 16 &&
+        this._y >= latched.doormatRect.y - 16 &&
+        this._y <= latched.doormatRect.y + latched.doormatRect.h + 16;
+      if (!latched || (!inMat && Math.hypot(this._x - latched.x, this._y - latched.y) > (latched.radius ?? 64) + 18)) {
         this._doorLatchId = null;
       }
     }
@@ -402,8 +428,15 @@ export class MovementController {
     if (this._doorCooldownMs <= 0 && !this._inputLocked && this._seatedId === null) {
       for (const door of this._doorways) {
         if (door.id === this._doorLatchId) continue;
+        const m = door.doormatRect;
+        const onMat =
+          m &&
+          this._x >= m.x &&
+          this._x <= m.x + m.w &&
+          this._y >= m.y &&
+          this._y <= m.y + m.h;
         const dist = Math.hypot(this._x - door.x, this._y - door.y);
-        if (dist <= (door.radius ?? 44)) {
+        if (onMat || dist <= (door.radius ?? 64)) {
           this._doorCooldownMs = 700;
           this._doorLatchId = door.id;
           this._clickTarget = null;

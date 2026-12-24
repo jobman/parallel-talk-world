@@ -95,9 +95,9 @@ function injectStyles() {
 
     .fy-avatar {
       position: absolute;
-      width: 6.4%;
+      width: 3.5%;
       min-width: 44px;
-      max-width: 92px;
+      max-width: 68px;
       transform: translate(-50%, -88%);
       display: flex;
       flex-direction: column;
@@ -486,6 +486,105 @@ function injectStyles() {
     }
     .fy-pin-hotspot:hover .fy-pin-tooltip,
     .fy-pin-hotspot.is-nearby .fy-pin-tooltip {
+      opacity: 1;
+    }
+    /* Painted background object & door hit-zones (no floating icon clutter!) */
+    .fy-zone-door {
+      position: absolute;
+      pointer-events: auto;
+      cursor: pointer;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .fy-zone-door:hover {
+      background: rgba(255, 232, 168, 0.16);
+      border-color: rgba(217, 155, 68, 0.85);
+      box-shadow: 0 0 18px rgba(242, 194, 88, 0.42), inset 0 0 16px rgba(255, 232, 168, 0.24);
+      z-index: 35;
+    }
+    .fy-zone-door.is-locked:hover {
+      border-color: rgba(160, 100, 88, 0.85);
+      background: rgba(160, 100, 88, 0.12);
+    }
+    .fy-zone-door-label {
+      margin-bottom: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 250, 238, 0.92);
+      border: 1.4px solid rgba(92, 64, 44, 0.72);
+      color: #3f2b1f;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(59, 40, 24, 0.2);
+      pointer-events: none;
+      opacity: 0.92;
+      transition: transform 0.14s ease, opacity 0.14s ease, background 0.14s ease;
+    }
+    .fy-zone-door:hover .fy-zone-door-label {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.05);
+      background: #fff8e2;
+      border-color: #b6684b;
+    }
+    .fy-zone-door.is-outdoor .fy-zone-door-label {
+      background: rgba(242, 249, 239, 0.92);
+      border-color: rgba(74, 114, 72, 0.78);
+      color: #2f4b32;
+    }
+    .fy-zone-object {
+      position: absolute;
+      pointer-events: auto;
+      cursor: pointer;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      padding: 0;
+      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .fy-zone-object:hover,
+    .fy-zone-object.is-nearby {
+      background: rgba(255, 232, 168, 0.14);
+      border-color: rgba(201, 146, 56, 0.88);
+      box-shadow: 0 0 18px rgba(242, 194, 88, 0.42), inset 0 0 14px rgba(255, 232, 168, 0.2);
+      z-index: 38;
+    }
+    .fy-zone-object.is-checked:hover,
+    .fy-zone-object.is-checked.is-nearby {
+      border-color: rgba(79, 133, 88, 0.82);
+      background: rgba(200, 235, 200, 0.14);
+      box-shadow: 0 0 16px rgba(79, 133, 88, 0.35);
+    }
+    .fy-zone-object .fy-pin-state-dot {
+      top: 4px;
+      right: 4px;
+      width: 16px;
+      height: 16px;
+      font-size: 9.5px;
+    }
+    .fy-zone-object.is-unchecked .fy-pin-state-dot {
+      background: #d98c2b;
+      color: #fffbf2;
+      animation: fy-dot-pulse 1.9s ease-in-out infinite;
+    }
+    .fy-zone-object.is-checked .fy-pin-state-dot {
+      background: #4f8558;
+      color: #fffbf2;
+    }
+    .fy-zone-object .fy-pin-tooltip {
+      bottom: calc(100% + 5px);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .fy-zone-object:hover .fy-pin-tooltip,
+    .fy-zone-object.is-nearby .fy-pin-tooltip {
       opacity: 1;
     }
     .fy-pin-door {
@@ -1283,34 +1382,61 @@ export class AvatarLayer {
     if (!roomConfig) return;
     const checkedSet = checkedActivityIds instanceof Set ? checkedActivityIds : new Set();
 
-    // Compact circular hotspot medallions with green check / pulsing amber dot
+    // Painted background object hit-zones (replaces floating pins with direct object interaction!)
     for (const hs of roomConfig.hotspots || []) {
       const isChecked = checkedSet.has(hs.id);
+      const isTracked = hs.trackable !== false;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `fy-pin-btn fy-pin-hotspot ${isChecked ? 'is-checked' : 'is-unchecked'}`;
-      if (nearbyHotspotId && hs.id === nearbyHotspotId) {
-        btn.classList.add('is-nearby');
+
+      if (hs.hitRect) {
+        btn.className = `fy-zone-object ${isChecked ? 'is-checked' : isTracked ? 'is-unchecked' : ''}`;
+        if (nearbyHotspotId && hs.id === nearbyHotspotId) {
+          btn.classList.add('is-nearby');
+        }
+        btn.style.left = pctX(hs.hitRect.x);
+        btn.style.top = pctY(hs.hitRect.y);
+        btn.style.width = `${((hs.hitRect.w / WORLD_W) * 100).toFixed(3)}%`;
+        btn.style.height = `${((hs.hitRect.h / WORLD_H) * 100).toFixed(3)}%`;
+        btn.setAttribute('aria-label', `${hs.labelUa || ''}${isTracked ? (isChecked ? ' (переглянуто)' : ' (ще не переглянуто)') : ''}`);
+
+        if (isTracked) {
+          const dot = document.createElement('span');
+          dot.className = 'fy-pin-state-dot';
+          dot.textContent = isChecked ? '✓' : '•';
+          btn.appendChild(dot);
+        }
+
+        const tooltip = document.createElement('span');
+        tooltip.className = 'fy-pin-tooltip';
+        tooltip.textContent = `${hs.labelUa || ''}${isChecked ? ' ✓' : ''}`;
+        btn.appendChild(tooltip);
+      } else {
+        btn.className = `fy-pin-btn fy-pin-hotspot ${isChecked ? 'is-checked' : 'is-unchecked'}`;
+        if (nearbyHotspotId && hs.id === nearbyHotspotId) {
+          btn.classList.add('is-nearby');
+        }
+        btn.style.left = pctX(hs.x);
+        btn.style.top = pctY(hs.y);
+        btn.setAttribute('aria-label', `${hs.labelUa || ''} (${isChecked ? 'переглянуто' : 'ще не переглянуто'})`);
+
+        const icon = document.createElement('span');
+        icon.className = 'fy-pin-icon';
+        icon.textContent = HOTSPOT_ICON_MAP[hs.type] || '✨';
+
+        const dot = document.createElement('span');
+        dot.className = 'fy-pin-state-dot';
+        dot.textContent = isChecked ? '✓' : '•';
+
+        const tooltip = document.createElement('span');
+        tooltip.className = 'fy-pin-tooltip';
+        tooltip.textContent = `${hs.labelUa || ''}${isChecked ? ' ✓' : ''}`;
+
+        btn.appendChild(icon);
+        btn.appendChild(dot);
+        btn.appendChild(tooltip);
       }
-      btn.style.left = pctX(hs.x);
-      btn.style.top = pctY(hs.y);
-      btn.setAttribute('aria-label', `${hs.labelUa || ''} (${isChecked ? 'переглянуто' : 'ще не переглянуто'})`);
 
-      const icon = document.createElement('span');
-      icon.className = 'fy-pin-icon';
-      icon.textContent = HOTSPOT_ICON_MAP[hs.type] || '✨';
-
-      const dot = document.createElement('span');
-      dot.className = 'fy-pin-state-dot';
-      dot.textContent = isChecked ? '✓' : '•';
-
-      const tooltip = document.createElement('span');
-      tooltip.className = 'fy-pin-tooltip';
-      tooltip.textContent = `${hs.labelUa || ''}${isChecked ? ' ✓' : ''}`;
-
-      btn.appendChild(icon);
-      btn.appendChild(dot);
-      btn.appendChild(tooltip);
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (typeof onHotspotClick === 'function') {
@@ -1320,32 +1446,49 @@ export class AvatarLayer {
       this._markerLayer.appendChild(btn);
     }
 
-    // Illustrated colored-pencil doors (indoor) & rustic archway gates (outdoor)
+    // Real painted architectural door hit-zones with subtle warm threshold label
     for (const door of roomConfig.doorways || []) {
       const isLocked = Boolean(
         roomLocks && (roomLocks[door.targetRoom] ?? roomLocks[door.id])
       );
       const targetRoom = ROOMS[door.targetRoom];
       const isOutdoorDoor = Boolean(roomConfig.isOutdoor || targetRoom?.isOutdoor);
+      const labelText = door.labelUa || targetRoom?.shortUa || '';
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `fy-pin-btn fy-pin-door${isOutdoorDoor ? ' is-outdoor' : ''}${isLocked ? ' is-locked' : ''}`;
-      btn.style.left = pctX(door.x);
-      btn.style.top = pctY(door.y);
-      const labelText = door.labelUa || targetRoom?.shortUa || '';
-      btn.title = isLocked ? `${labelText} (зачинено)` : `Перейти: ${labelText}`;
-      btn.setAttribute('aria-label', btn.title);
 
-      const svgWrap = document.createElement('span');
-      svgWrap.className = 'fy-door-svg-wrap';
-      svgWrap.innerHTML = buildDoorSvg(isOutdoorDoor, isLocked);
+      if (door.hitRect) {
+        btn.className = `fy-zone-door${isOutdoorDoor ? ' is-outdoor' : ''}${isLocked ? ' is-locked' : ''}`;
+        btn.style.left = pctX(door.hitRect.x);
+        btn.style.top = pctY(door.hitRect.y);
+        btn.style.width = `${((door.hitRect.w / WORLD_W) * 100).toFixed(3)}%`;
+        btn.style.height = `${((door.hitRect.h / WORLD_H) * 100).toFixed(3)}%`;
+        btn.title = isLocked ? `${labelText} (зачинено)` : `Перейти: ${labelText}`;
+        btn.setAttribute('aria-label', btn.title);
 
-      const label = document.createElement('span');
-      label.className = 'fy-door-label';
-      label.textContent = labelText;
+        const label = document.createElement('span');
+        label.className = 'fy-zone-door-label';
+        label.textContent = isLocked ? `🔒 ${labelText}` : `→ ${labelText}`;
+        btn.appendChild(label);
+      } else {
+        btn.className = `fy-pin-btn fy-pin-door${isOutdoorDoor ? ' is-outdoor' : ''}${isLocked ? ' is-locked' : ''}`;
+        btn.style.left = pctX(door.x);
+        btn.style.top = pctY(door.y);
+        btn.title = isLocked ? `${labelText} (зачинено)` : `Перейти: ${labelText}`;
+        btn.setAttribute('aria-label', btn.title);
 
-      btn.appendChild(svgWrap);
-      btn.appendChild(label);
+        const svgWrap = document.createElement('span');
+        svgWrap.className = 'fy-door-svg-wrap';
+        svgWrap.innerHTML = buildDoorSvg(isOutdoorDoor, isLocked);
+
+        const label = document.createElement('span');
+        label.className = 'fy-door-label';
+        label.textContent = labelText;
+
+        btn.appendChild(svgWrap);
+        btn.appendChild(label);
+      }
+
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (typeof onDoorClick === 'function') {

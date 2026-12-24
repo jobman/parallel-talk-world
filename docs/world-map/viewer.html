@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forever Young — Coded World Map & Blueprint Viewer</title>
+  <style>
+    :root {
+      --bg: #f6efe2;
+      --card: #fffbf2;
+      --card-soft: #faf3e5;
+      --ink: #3e2723;
+      --muted: #6d4c41;
+      --border: #d8c6aa;
+      --accent: #b6684b;
+      --sage: #388e3c;
+      --door: #e53935;
+      --obj: #fb8c00;
+      --seat: #1e88e5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--card);
+      border-bottom: 1.5px solid var(--border);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-family: Georgia, serif;
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 18px;
+      background: var(--card-soft);
+      border-bottom: 1.5px solid var(--border);
+    }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fffbf2;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 14px;
+      padding: 14px 18px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .canvas-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 6px 18px rgba(62, 39, 35, 0.08);
+    }
+    .canvas-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #faf6ee;
+    }
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      font-size: 11.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .item-row.active {
+      border-color: var(--accent);
+      background: #fff3e6;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .inspector-box {
+      font-size: 12px;
+      background: var(--card-soft);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .scale-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .scale-col {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+    }
+    .scale-col strong { display: block; margin-bottom: 4px; }
+    .scale-col.is-new {
+      background: #e8f5e9;
+      border-color: #a5d6a7;
+    }
+    textarea.prompt-box {
+      width: 100%;
+      min-height: 128px;
+      padding: 8px;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fffdf8;
+      color: var(--ink);
+      resize: vertical;
+    }
+    .copy-btn {
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent);
+      color: #fffbf2;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .error {
+      padding: 16px;
+      background: #ffebee;
+      border: 1.5px solid #e53935;
+      border-radius: 10px;
+      color: #b71c1c;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Forever Young — Coded World Map &amp; Blueprint Viewer</h1>
+      <p>Single source of truth: <code>docs/world-map/campus-spec.json</code> · 1600×900 full-bleed rooms (20m × 11.25m, 1m = 80u)</p>
+    </div>
+    <div id="summary-chip" style="font-size:12px;font-weight:700;color:#388e3c;">Loading spec…</div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="Blueprint Views"></nav>
+
+  <main>
+    <section class="canvas-card">
+      <img id="blueprint-img" alt="Coded architectural blueprint">
+      <div id="img-caption" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" id="scale-panel">
+        <h2>Old vs Proposed Scale</h2>
+        <div id="scale-compare" class="scale-grid"></div>
+      </section>
+
+      <section class="panel">
+        <h2 id="list-title">Objects &amp; Doors</h2>
+        <div id="item-list" class="item-list"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Selected Item Inspector</h2>
+        <div id="inspector" class="inspector-box">Click any door, object, or obstacle in the list above.</div>
+      </section>
+
+      <section class="panel" id="prompt-panel">
+        <h2>Image-Model Regeneration Prompt</h2>
+        <textarea id="prompt-box" class="prompt-box" readonly></textarea>
+        <button id="copy-btn" class="copy-btn" type="button">Copy Prompt</button>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module">
+    const ROOM_ORDER = ['street', 'lobby', 'concert_hall', 'choreography', 'classroom_11b', 'divanchiki', 'campfire'];
+    let spec = null;
+    let activeKey = 'master';
+
+    const tabsEl = document.getElementById('tabs');
+    const imgEl = document.getElementById('blueprint-img');
+    const captionEl = document.getElementById('img-caption');
+    const listEl = document.getElementById('item-list');
+    const listTitleEl = document.getElementById('list-title');
+    const inspectorEl = document.getElementById('inspector');
+    const promptPanelEl = document.getElementById('prompt-panel');
+    const promptBoxEl = document.getElementById('prompt-box');
+    const copyBtn = document.getElementById('copy-btn');
+    const summaryChip = document.getElementById('summary-chip');
+    const scaleCompare = document.getElementById('scale-compare');
+
+    function renderScale() {
+      const c = spec.scale.current;
+      const p = spec.scale.proposed;
+      scaleCompare.innerHTML = `
+        <div class="scale-col">
+          <strong>Current (${c.roomW}×${c.roomH})</strong>
+          Avatar: ${c.avatarW}×${c.avatarH}u<br>
+          Head: ${c.headDia}u<br>
+          Walkable: ${c.walkableShareRange}<br>
+          Margins: 25–40% cream
+        </div>
+        <div class="scale-col is-new">
+          <strong>Proposed (${p.roomW}×${p.roomH})</strong>
+          Avatar: ${p.avatarW}×${p.avatarH}u<br>
+          Head: ${p.headDia}u<br>
+          Walkable: ${p.walkableShareTarget}<br>
+          Margins: 0% (full-bleed)
+        </div>
+      `;
+    }
+
+    function renderTabs() {
+      const btns = [{ key: 'master', label: '🗺 Master Campus Map' }]
+        .concat(ROOM_ORDER.map((id) => ({ key: id, label: `${spec.rooms[id].icon} ${spec.rooms[id].shortUa}` })));
+      tabsEl.innerHTML = btns
+        .map((b) => `<button class="tab-btn ${b.key === activeKey ? 'active' : ''}" data-key="${b.key}" type="button">${b.label}</button>`)
+        .join('');
+      tabsEl.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeKey = btn.dataset.key;
+          renderView();
+        });
+      });
+    }
+
+    function selectItem(info, rowEl) {
+      listEl.querySelectorAll('.item-row').forEach((el) => el.classList.remove('active'));
+      if (rowEl) rowEl.classList.add('active');
+      inspectorEl.textContent = JSON.stringify(info, null, 2);
+    }
+
+    function renderView() {
+      renderTabs();
+      listEl.innerHTML = '';
+
+      if (activeKey === 'master') {
+        imgEl.src = './campus-master-map.svg';
+        imgEl.alt = 'Forever Young Master Campus Blueprint';
+        captionEl.textContent = 'Planar shared-wall master layout: 7 rooms, 10 reciprocal doors (D01–D10), all indoor links compass-matched (N↔S / E↔W).';
+        listTitleEl.textContent = 'Reciprocal Door Links (D01–D10)';
+        promptPanelEl.style.display = 'none';
+
+        spec.doorLinks.forEach((link, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'item-row';
+          btn.innerHTML = `<span style="display:flex;align-items:center;gap:6px;"><span class="dot" style="background:#e53935"></span><strong>${link.id}</strong> ${link.from} ↔ ${link.to}</span><span>${link.kind}</span>`;
+          btn.addEventListener('click', () => selectItem(link, btn));
+          listEl.appendChild(btn);
+          if (idx === 0) selectItem(link, btn);
+        });
+        return;
+      }
+
+      const room = spec.rooms[activeKey];
+      imgEl.src = `./rooms/${room.id}.svg`;
+      imgEl.alt = `${room.titleUa} coded blueprint`;
+      captionEl.textContent = `${room.titleUa} (${room.id}) — 1600×900 full-bleed (20m × 11.25m). Ambient: ${room.audioZone.ambient}`;
+      listTitleEl.textContent = `${room.shortUa}: Doors, Objects & Obstacles`;
+      promptPanelEl.style.display = 'block';
+      promptBoxEl.value = room.regenerationPrompt;
+
+      const rows = [
+        ...(room.doors || []).map((d) => ({ color: '#e53935', tag: `${d.linkId} ${d.code}`, sub: `→ ${d.labelUa} (${d.wallEdge})`, data: d })),
+        ...(room.objects || []).map((o) => ({ color: '#fb8c00', tag: o.code, sub: o.labelUa, data: o })),
+        ...(room.obstacles || []).map((o) => ({ color: '#8e24aa', tag: o.code, sub: 'Obstacle', data: o })),
+        ...(room.props || []).map((p) => ({ color: '#78909c', tag: p.code, sub: p.label, data: p })),
+      ];
+
+      rows.forEach((r, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'item-row';
+        btn.innerHTML = `<span style="display:flex;align-items:center;gap:6px;min-width:0;"><span class="dot" style="background:${r.color}"></span><strong style="white-space:nowrap">${r.tag}</strong></span><span style="color:var(--muted);text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:130px">${r.sub}</span>`;
+        btn.addEventListener('click', () => selectItem(r.data, btn));
+        listEl.appendChild(btn);
+        if (idx === 0) selectItem(r.data, btn);
+      });
+    }
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(promptBoxEl.value);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = 'Copy Prompt'; }, 1400);
+      } catch (_) {
+        promptBoxEl.select();
+        document.execCommand('copy');
+      }
+    });
+
+    try {
+      const res = await fetch('./campus-spec.json');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      spec = await res.json();
+      summaryChip.textContent = `${ROOM_ORDER.length} rooms · ${spec.doorLinks.length} reciprocal doors (D01–D10)`;
+      renderScale();
+      renderView();
+    } catch (err) {
+      document.querySelector('main').innerHTML = `<div class="error"><strong>Could not load campus-spec.json:</strong> ${err.message}. Open this page via a local HTTP server from the repo root.</div>`;
+    }
+  </script>
+</body>
+</html>

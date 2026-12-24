@@ -54,10 +54,9 @@ After registering in **`Реєстрація / Фойє`**, there are **no host-
 
 Prototype v1 works locally as a zero-build ES6 app in `public/` with local-only test bots (0 bots on the deployed site, 2 on `localhost`, overridable with `?bots=N`), approved Option B watercolor rooms, and 6 custom looping stereo MP3 ambient tracks. The following items are **explicitly NOT done yet**:
 
-1. **Re-render 4 interior room backgrounds with real architectural doors & doormats *(blocked on image-gen quota cooldown)***:
-   - `public/assets/rooms/divanchiki.jpg`, `concert_hall.jpg`, `choreography.jpg`, and `classroom_11b.jpg` do **not** yet have painted doors or corridor openings in the background art — interactive SVG door icons currently sit over walls, plants, or sofas in those 4 rooms.
-   - *(Already aligned:* `street.jpg`, `lobby.jpg` — `Диванчики` exit moved onto the painted bottom-left woven doormat — and `campfire.jpg`.)
-   - Once those 4 images are re-rendered (or edited with composited painted doors), recalibrate doorway/`walkablePoly`/`targetSpawn` coordinates in `public/js/config/rooms.js` and ease `getRoomCropZoom()` in `public/js/app.js` (e.g., to `1.02` for tight full-bleed renders so edge doors aren't cropped).
+1. **Finish regenerating the last 2 outdoor room backgrounds (`street.jpg`, `campfire.jpg`) *(blocked on image-gen quota cooldown, ~4h 50m)***:
+   - **Done (5/7 interior rooms regenerated at full-bleed `1600×900` with real painted doors & doormats + direct painted-object hitboxes):** `divanchiki.jpg`, `lobby.jpg`, `concert_hall.jpg`, `choreography.jpg`, and `classroom_11b.jpg` (trimmed full-bleed). `public/` now runs natively on `1600×900` (`56×76u` proportional avatars, zero floating door icon overlays).
+   - **Remaining (2/7 outdoor rooms):** `street.jpg` and `campfire.jpg` still use the earlier Option B isometric/vignette art (scaled to `1600×900` with painted-object hitboxes); regenerate them in the same straight-on `1600×900` full-bleed style once quota resets.
 2. **Live multiplayer backend (`$0` LiveKit token API) & real multi-user testing:**
    - `LiveKitTransport` (`autoSubscribe: false`) is implemented in `public/js/engine/transport.js` and tucked under `<details>` in the `Чекліст` drawer, **but no token-signing Cloudflare Worker/API is deployed yet**.
    - Remote WebRTC `<video>` tracks are **not yet mounted** inside remote avatars / a nearby video strip (only the local camera preview renders inside the local avatar head slot today).
@@ -74,5 +73,6 @@ Prototype v1 works locally as a zero-build ES6 app in `public/` with local-only 
 
 ## References
 
+- Coded World Map & 16:9 Room Blueprints (for background regeneration): [`docs/world-map/README.md`](world-map/README.md) · [`viewer.html`](world-map/viewer.html) · [`campus-master-map.svg`](world-map/campus-master-map.svg)
 - LiveKit spatial audio starter: [livekit-examples/spatial-audio](https://github.com/livekit-examples/spatial-audio) · School inspiration: [portal.prolisok.org/gimnaziaiii.html](https://portal.prolisok.org/gimnaziaiii.html)
 - UX references: Topia (2.5D visuals), WorkAdventure (open-source movement & onboarding), SoWork (2.5D polish), Gather Town (table zones)

@@ -1,0 +1,853 @@
+{
+  "meta": {
+    "project": "Forever Young — Parallel Talk World",
+    "version": "1.0.0",
+    "purpose": "Coded single-source-of-truth architectural campus map and 16:9 room blueprints for background regeneration and object-based navigation (replacing floating overlay icons).",
+    "artStyle": "Option B — colored pencil + warm watercolor wash, subtle top-down 3/4 architectural perspective, sunlit oak/tile floors, warm cream walls, zero text or UI icons baked into generated images."
+  },
+  "scale": {
+    "current": {
+      "roomW": 1000,
+      "roomH": 562.5,
+      "avatarW": 64,
+      "avatarH": 88,
+      "headDia": 43.5,
+      "footShadow": { "w": 43.5, "h": 10.6 },
+      "minSeparation": 30,
+      "walkableAreaPxRange": "92,502–229,955",
+      "walkableShareRange": "16.4%–40.9%",
+      "defaultHearingRadius": 190,
+      "framing": "Floating isometric diorama with 25–40% outer cream paper margins; rooms feel cramped and avatars feel oversized next to sofas/desks."
+    },
+    "proposed": {
+      "roomW": 1600,
+      "roomH": 900,
+      "unitsPerMeter": 80,
+      "roomMeters": "20m × 11.25m",
+      "avatarW": 56,
+      "avatarH": 76,
+      "headDia": 38,
+      "footShadow": { "w": 38, "h": 12 },
+      "minSeparation": 36,
+      "doorWidthSingle": 110,
+      "doorWidthDouble": 170,
+      "walkableShareTarget": "58%–75%",
+      "hearingPresets": {
+        "quiet": 145,
+        "normal": 260,
+        "hall": 430
+      },
+      "fullscreenCamera": {
+        "mode": "edge-to-edge full-bleed cover",
+        "minZoom": 1.0,
+        "desktopComfortZoom": 1.12,
+        "note": "Zero outer paper margins; background fills 100% of the viewport with smooth clamped pan following the local avatar. All interactive doors/objects remain inside safe inner margins so they are reachable on any aspect ratio."
+      }
+    }
+  },
+  "colorLegend": [
+    { "key": "floor", "label": "Walkable Floor", "fill": "#E8F5E9", "stroke": "#43A047", "usage": "Safe open walking surface inside walkablePoly" },
+    { "key": "wall", "label": "Solid Walls & Perimeter", "fill": "#8D6E63", "stroke": "#4E342E", "usage": "Interior/exterior walls, door frames, masonry" },
+    { "key": "window", "label": "Sunlit Windows", "fill": "#B3E5FC", "stroke": "#0288D1", "usage": "Exterior glass windows casting warm daylight" },
+    { "key": "door", "label": "Doors, Gates & Doormats", "fill": "#FFCDD2", "stroke": "#E53935", "usage": "Reciprocal exits (D01–D10) painted directly into background art" },
+    { "key": "object", "label": "Interactive Object", "fill": "#FFE0B2", "stroke": "#FB8C00", "usage": "Clickable painted landmark replacing floating overlay pin" },
+    { "key": "seat", "label": "Seating Cluster", "fill": "#BBDEFB", "stroke": "#1E88E5", "usage": "Sofas, desks, auditorium rows, benches, logs" },
+    { "key": "obstacle", "label": "Solid Obstacle / Collider", "fill": "#E1BEE7", "stroke": "#8E24AA", "usage": "Fire pit, railing, steps, pillar (blocks walking)" },
+    { "key": "prop", "label": "Non-blocking Prop / Decor", "fill": "#ECEFF1", "stroke": "#78909C", "usage": "Plants, lamps, coat racks, rugs (strictly clear of doors)" }
+  ],
+  "doorLinks": [
+    { "id": "D01", "from": "street", "fromDoor": "DOOR-STR-LOB", "to": "lobby", "toDoor": "DOOR-LOB-STR", "label": "Main School Entrance", "kind": "exterior_double" },
+    { "id": "D02", "from": "street", "fromDoor": "DOOR-STR-CMP", "to": "campfire", "toDoor": "DOOR-CMP-STR", "label": "Garden Fence → Forest Trail", "kind": "outdoor_trail", "isOutdoorTrail": true },
+    { "id": "D03", "from": "lobby", "fromDoor": "DOOR-LOB-HAL", "to": "concert_hall", "toDoor": "DOOR-HAL-LOB", "label": "Grand Arch → Concert Hall", "kind": "interior_double" },
+    { "id": "D04", "from": "lobby", "fromDoor": "DOOR-LOB-DIV", "to": "divanchiki", "toDoor": "DOOR-DIV-LOB", "label": "Corridor → «Диванчики»", "kind": "interior_single" },
+    { "id": "D05", "from": "concert_hall", "fromDoor": "DOOR-HAL-CHR", "to": "choreography", "toDoor": "DOOR-CHR-HAL", "label": "Side Door → Choreography", "kind": "interior_single" },
+    { "id": "D06", "from": "concert_hall", "fromDoor": "DOOR-HAL-DIV", "to": "divanchiki", "toDoor": "DOOR-DIV-HAL", "label": "Hall Rear → «Диванчики»", "kind": "interior_double" },
+    { "id": "D07", "from": "choreography", "fromDoor": "DOOR-CHR-DIV", "to": "divanchiki", "toDoor": "DOOR-DIV-CHR", "label": "Studio Door → «Диванчики»", "kind": "interior_single" },
+    { "id": "D08", "from": "choreography", "fromDoor": "DOOR-CHR-11B", "to": "classroom_11b", "toDoor": "DOOR-11B-CHR", "label": "Hallway → Кабінет 11-Б", "kind": "interior_single" },
+    { "id": "D09", "from": "divanchiki", "fromDoor": "DOOR-DIV-11B", "to": "classroom_11b", "toDoor": "DOOR-11B-DIV", "label": "Lounge → Кабінет 11-Б", "kind": "interior_single" },
+    { "id": "D10", "from": "divanchiki", "fromDoor": "DOOR-DIV-CMP", "to": "campfire", "toDoor": "DOOR-CMP-DIV", "label": "Terrace Doors → Campfire", "kind": "terrace_double" }
+  ],
+  "campusMaster": {
+    "width": 1600,
+    "height": 1120,
+    "rooms": {
+      "concert_hall":  { "gx": 420,  "gy": 120, "gw": 500, "gh": 280, "floorTint": "#EFE2D4" },
+      "choreography":  { "gx": 920,  "gy": 120, "gw": 500, "gh": 280, "floorTint": "#F3E7CE" },
+      "street":        { "gx": 60,   "gy": 400, "gw": 360, "gh": 280, "floorTint": "#EAE6D9" },
+      "lobby":         { "gx": 420,  "gy": 400, "gw": 300, "gh": 280, "floorTint": "#F4E5D2" },
+      "divanchiki":    { "gx": 720,  "gy": 400, "gw": 420, "gh": 280, "floorTint": "#F5ECD8" },
+      "classroom_11b": { "gx": 1140, "gy": 400, "gw": 340, "gh": 280, "floorTint": "#E4ECDF" },
+      "campfire":      { "gx": 720,  "gy": 740, "gw": 420, "gh": 250, "floorTint": "#DCE3D5" }
+    }
+  },
+  "rooms": {
+    "street": {
+      "id": "street",
+      "icon": "🏫",
+      "titleUa": "Вулиця",
+      "shortUa": "Вулиця",
+      "roleUa": "Вхід до школи (спавн)",
+      "isOutdoor": true,
+      "currentImage": "public/assets/rooms/street.jpg",
+      "audioZone": { "ambient": "street_busy_mumbling.mp3", "hearing": { "quiet": 120, "normal": 210, "hall": 340 } },
+      "spawn": { "x": 760, "y": 540 },
+      "walkablePoly": [
+        { "x": 60, "y": 260 },
+        { "x": 1540, "y": 260 },
+        { "x": 1540, "y": 845 },
+        { "x": 60, "y": 845 }
+      ],
+      "walls": [
+        { "code": "WALL-STR-FACADE", "label": "School Facade Wall", "rect": { "x": 0, "y": 0, "w": 1600, "h": 265 } },
+        { "code": "WALL-STR-ROAD", "label": "Street Curb / Edge", "rect": { "x": 0, "y": 825, "w": 1600, "h": 75 } }
+      ],
+      "windows": [
+        { "code": "WIN-STR-1", "edge": "north", "rect": { "x": 180, "y": 80, "w": 130, "h": 140 } },
+        { "code": "WIN-STR-2", "edge": "north", "rect": { "x": 420, "y": 80, "w": 130, "h": 140 } },
+        { "code": "WIN-STR-3", "edge": "north", "rect": { "x": 660, "y": 80, "w": 130, "h": 140 } },
+        { "code": "WIN-STR-4", "edge": "north", "rect": { "x": 900, "y": 80, "w": 130, "h": 140 } },
+        { "code": "WIN-STR-5", "edge": "north", "rect": { "x": 1140, "y": 80, "w": 130, "h": 140 } }
+      ],
+      "doors": [
+        {
+          "code": "DOOR-STR-LOB",
+          "linkId": "D01",
+          "targetRoom": "lobby",
+          "targetDoorId": "DOOR-LOB-STR",
+          "wallEdge": "east",
+          "doorStyle": "Grand arched wooden double school entrance with pediment and stone steps",
+          "labelUa": "Фойє",
+          "rect": { "x": 1495, "y": 395, "w": 95, "h": 170 },
+          "doormatRect": { "x": 1410, "y": 415, "w": 80, "h": 130 },
+          "spawnPoint": { "x": 1345, "y": 480 }
+        },
+        {
+          "code": "DOOR-STR-CMP",
+          "linkId": "D02",
+          "targetRoom": "campfire",
+          "targetDoorId": "DOOR-CMP-STR",
+          "wallEdge": "south",
+          "doorStyle": "Wrought-iron garden fence gate leading to the evening forest trail",
+          "labelUa": "Вогнище",
+          "rect": { "x": 1115, "y": 810, "w": 160, "h": 80 },
+          "doormatRect": { "x": 1125, "y": 730, "w": 140, "h": 76 },
+          "spawnPoint": { "x": 1195, "y": 685 }
+        }
+      ],
+      "objects": [
+        {
+          "code": "OBJ-STR-BIKE",
+          "label": "Metal Bike Rack",
+          "labelUa": "Велопарковка",
+          "rect": { "x": 1080, "y": 310, "w": 150, "h": 70 },
+          "interactionMode": "click_or_E",
+          "triggerAction": "show_nostalgia_toast",
+          "radius": 90
+        },
+        {
+          "code": "OBJ-STR-PLAQUE",
+          "label": "School Facade Sign / Plaque",
+          "labelUa": "Табличка ліцею",
+          "rect": { "x": 1320, "y": 140, "w": 165, "h": 78 },
+          "interactionMode": "click_only",
+          "triggerAction": "show_school_info",
+          "radius": 110
+        }
+      ],
+      "seats": [
+        { "code": "SEAT-STR-1", "clusterId": "street_bench_west", "label": "Bench Left", "x": 385, "y": 370, "facing": "down" },
+        { "code": "SEAT-STR-2", "clusterId": "street_bench_west", "label": "Bench Left", "x": 455, "y": 370, "facing": "down" },
+        { "code": "SEAT-STR-3", "clusterId": "street_bench_east", "label": "Bench Right", "x": 850, "y": 370, "facing": "down" },
+        { "code": "SEAT-STR-4", "clusterId": "street_bench_east", "label": "Bench Right", "x": 920, "y": 370, "facing": "down" }
+      ],
+      "obstacles": [
+        { "code": "OBS-STR-FLOWER-W", "label": "Left Flowerbed", "rect": { "x": 110, "y": 605, "w": 240, "h": 110 } },
+        { "code": "OBS-STR-LAMP-1", "label": "Street Lamp Post", "rect": { "x": 640, "y": 730, "w": 42, "h": 42 } },
+        { "code": "OBS-STR-FENCE-W", "label": "Iron Fence (Left)", "rect": { "x": 110, "y": 775, "w": 480, "h": 34 } },
+        { "code": "OBS-STR-FENCE-E", "label": "Iron Fence (Right)", "rect": { "x": 1310, "y": 775, "w": 180, "h": 34 } }
+      ],
+      "props": [
+        { "code": "PROP-STR-TREE-1", "label": "Courtyard Tree (Left)", "rect": { "x": 110, "y": 310, "w": 150, "h": 110 } },
+        { "code": "PROP-STR-TREE-2", "label": "Courtyard Tree (Right)", "rect": { "x": 1245, "y": 295, "w": 120, "h": 90 } },
+        { "code": "PROP-STR-BENCH-W", "label": "Wooden Bench (West)", "rect": { "x": 350, "y": 330, "w": 140, "h": 62 } },
+        { "code": "PROP-STR-BENCH-E", "label": "Wooden Bench (East)", "rect": { "x": 815, "y": 330, "w": 140, "h": 62 } }
+      ],
+      "regenerationPrompt": "16:9 full-bleed colored-pencil and warm watercolor illustration of a sunny historic European school courtyard facade (Central Ukrainian Scientific Lyceum vibe). Subtle top-down 3/4 view filling every pixel edge-to-edge with zero blank outer borders. Place landmarks STRICTLY according to the attached coded 1600×900 blueprint: sunlit cobblestone yard (#E8F5E9), warm neoclassical yellow-cream school facade across the top edge with 5 tall arched windows (#B3E5FC), grand arched wooden double school entrance on the RIGHT/EAST side with stone steps and mat (D01, #E53935), wrought-iron garden fence along the bottom edge with an open garden gate leading to a pine forest path at bottom-right (D02, #E53935), wooden benches, metal bike rack, flowerbed, lamp post, and courtyard trees strictly clear of doors. NO text, NO numbers, NO labels, NO UI icons."
+    },
+    "lobby": {
+      "id": "lobby",
+      "icon": "📋",
+      "titleUa": "Реєстрація / Фойє",
+      "shortUa": "Фойє",
+      "roleUa": "Знайомство та чек-ін",
+      "isOutdoor": false,
+      "currentImage": "public/assets/rooms/lobby.jpg",
+      "audioZone": { "ambient": "chill_lofi_piano.mp3", "hearing": { "quiet": 145, "normal": 260, "hall": 420 } },
+      "spawn": { "x": 330, "y": 480 },
+      "walkablePoly": [
+        { "x": 90, "y": 175 },
+        { "x": 1510, "y": 175 },
+        { "x": 1510, "y": 805 },
+        { "x": 90, "y": 805 }
+      ],
+      "walls": [
+        { "code": "WALL-LOB-N", "label": "North Wall", "rect": { "x": 0, "y": 0, "w": 1600, "h": 110 } },
+        { "code": "WALL-LOB-W", "label": "West Wall", "rect": { "x": 0, "y": 110, "w": 100, "h": 790 } },
+        { "code": "WALL-LOB-E", "label": "East Wall", "rect": { "x": 1500, "y": 110, "w": 100, "h": 790 } },
+        { "code": "WALL-LOB-S", "label": "South Wall", "rect": { "x": 0, "y": 795, "w": 1600, "h": 105 } }
+      ],
+      "windows": [
+        { "code": "WIN-LOB-1", "edge": "west", "rect": { "x": 20, "y": 170, "w": 68, "h": 170 } },
+        { "code": "WIN-LOB-2", "edge": "west", "rect": { "x": 20, "y": 600, "w": 68, "h": 150 } }
+      ],
+      "doors": [
+        {
+          "code": "DOOR-LOB-STR",
+          "linkId": "D01",
+          "targetRoom": "street",
+          "targetDoorId": "DOOR-STR-LOB",
+          "wallEdge": "west",
+          "doorStyle": "Arched glass-paned wooden double doors with doormat",
+          "labelUa": "Вулиця",
+          "rect": { "x": 12, "y": 395, "w": 92, "h": 170 },
+          "doormatRect": { "x": 110, "y": 415, "w": 86, "h": 130 },
+          "spawnPoint": { "x": 255, "y": 480 }
+        },
+        {
+          "code": "DOOR-LOB-HAL",
+          "linkId": "D03",
+          "targetRoom": "concert_hall",
+          "targetDoorId": "DOOR-HAL-LOB",
+          "wallEdge": "north",
+          "doorStyle": "Grand open wooden archway into Concert Hall foyer",
+          "labelUa": "Актовий зал",
+          "rect": { "x": 960, "y": 16, "w": 180, "h": 98 },
+          "doormatRect": { "x": 975, "y": 120, "w": 150, "h": 70 },
+          "spawnPoint": { "x": 1050, "y": 275 }
+        },
+        {
+          "code": "DOOR-LOB-DIV",
+          "linkId": "D04",
+          "targetRoom": "divanchiki",
+          "targetDoorId": "DOOR-DIV-LOB",
+          "wallEdge": "east",
+          "doorStyle": "Wide wooden doorway with woven doormat leading to «Диванчики»",
+          "labelUa": "Диванчики",
+          "rect": { "x": 1495, "y": 420, "w": 92, "h": 140 },
+          "doormatRect": { "x": 1402, "y": 432, "w": 88, "h": 116 },
+          "spawnPoint": { "x": 1340, "y": 490 }
+        }
+      ],
+      "objects": [
+        {
+          "code": "OBJ-LOB-DESK",
+          "label": "Curved Registration Desk + Clipboard",
+          "labelUa": "Стіл реєстрації",
+          "rect": { "x": 510, "y": 175, "w": 320, "h": 145 },
+          "interactionMode": "click_or_E",
+          "triggerAction": "open_onboarding_modal",
+          "radius": 140
+        },
+        {
+          "code": "OBJ-LOB-HOOKS",
+          "label": "Wooden Coat Hook Racks",
+          "labelUa": "Гардеробні вішаки",
+          "rect": { "x": 280, "y": 116, "w": 200, "h": 58 },
+          "interactionMode": "click_only",
+          "triggerAction": "edit_avatar_uniform",
+          "radius": 100
+        }
+      ],
+      "seats": [
+        { "code": "SEAT-LOB-1", "clusterId": "lobby_bench_1", "label": "Bench 1", "x": 560, "y": 725, "facing": "up" },
+        { "code": "SEAT-LOB-2", "clusterId": "lobby_bench_1", "label": "Bench 1", "x": 640, "y": 725, "facing": "up" },
+        { "code": "SEAT-LOB-3", "clusterId": "lobby_bench_2", "label": "Bench 2", "x": 960, "y": 725, "facing": "up" },
+        { "code": "SEAT-LOB-4", "clusterId": "lobby_bench_2", "label": "Bench 2", "x": 1040, "y": 725, "facing": "up" }
+      ],
+      "obstacles": [
+        { "code": "OBS-LOB-DESK", "label": "Registration Counter Body", "rect": { "x": 525, "y": 175, "w": 290, "h": 115 } }
+      ],
+      "props": [
+        { "code": "PROP-LOB-BENCH-1", "label": "Wooden Lobby Bench (Left)", "rect": { "x": 500, "y": 698, "w": 200, "h": 62 } },
+        { "code": "PROP-LOB-BENCH-2", "label": "Wooden Lobby Bench (Right)", "rect": { "x": 900, "y": 698, "w": 200, "h": 62 } },
+        { "code": "PROP-LOB-PLANT-1", "label": "Potted Palm (NW Corner)", "rect": { "x": 135, "y": 130, "w": 85, "h": 85 } },
+        { "code": "PROP-LOB-PLANT-2", "label": "Potted Plant (NE Corner)", "rect": { "x": 1370, "y": 130, "w": 90, "h": 90 } },
+        { "code": "PROP-LOB-PLANT-3", "label": "Potted Plant (SE Corner)", "rect": { "x": 1370, "y": 685, "w": 85, "h": 85 } },
+        { "code": "PROP-LOB-RUG", "label": "Checkered Tile Center Runner", "rect": { "x": 540, "y": 420, "w": 520, "h": 150 } }
+      ],
+      "regenerationPrompt": "16:9 full-bleed colored-pencil and warm watercolor illustration of a sunlit nostalgic school lobby / foyer with warm diamond terracotta-and-cream tile floor (#E8F5E9). Fill the entire 1600×900 canvas edge-to-edge with zero blank outer borders. Follow the coded blueprint positions EXACTLY: arched glass wooden double doors on the WEST wall with doormat (D01, #E53935), grand open wooden archway on the NORTH wall at x=960..1140 (D03, #E53935), wide wooden doorway on the EAST wall with woven doormat (D04, #E53935), curved wooden registration desk with desk lamp, potted flower, and clipboard near x=510..830 y=175..320 (#FB8C00), coat hook rack on north wall, 2 wooden waiting benches along the south wall, and corner potted plants kept strictly clear of all 3 doors. NO text, NO numbers, NO labels, NO UI icons."
+    },
+    "concert_hall": {
+      "id": "concert_hall",
+      "icon": "🎭",
+      "titleUa": "Актовий зал",
+      "shortUa": "Актовий зал",
+      "roleUa": "Спогади, промова та відео",
+      "isOutdoor": false,
+      "currentImage": "public/assets/rooms/concert_hall.jpg",
+      "audioZone": { "ambient": "chill_lofi_piano.mp3", "hearing": { "quiet": 155, "normal": 280, "hall": 470 } },
+      "spawn": { "x": 380, "y": 710 },
+      "walkablePoly": [
+        { "x": 90, "y": 205 },
+        { "x": 1510, "y": 205 },
+        { "x": 1510, "y": 805 },
+        { "x": 90, "y": 805 }
+      ],
+      "walls": [
+        { "code": "WALL-HAL-N", "label": "North Stage & Back Wall", "rect": { "x": 0, "y": 0, "w": 1600, "h": 110 } },
+        { "code": "WALL-HAL-W", "label": "West Wall", "rect": { "x": 0, "y": 110, "w": 100, "h": 790 } },
+        { "code": "WALL-HAL-E", "label": "East Wall", "rect": { "x": 1500, "y": 110, "w": 100, "h": 790 } },
+        { "code": "WALL-HAL-S", "label": "South Wall", "rect": { "x": 0, "y": 795, "w": 1600, "h": 105 } }
+      ],
+      "windows": [
+        { "code": "WIN-HAL-1", "edge": "west", "rect": { "x": 18, "y": 330, "w": 72, "h": 150 } },
+        { "code": "WIN-HAL-2", "edge": "west", "rect": { "x": 18, "y": 540, "w": 72, "h": 150 } }
+      ],
+      "doors": [
+        {
+          "code": "DOOR-HAL-LOB",
+          "linkId": "D03",
+          "targetRoom": "lobby",
+          "targetDoorId": "DOOR-LOB-HAL",
+          "wallEdge": "south",
+          "doorStyle": "Grand wooden double doors back to Lobby foyer",
+          "labelUa": "Фойє",
+          "rect": { "x": 300, "y": 790, "w": 170, "h": 98 },
+          "doormatRect": { "x": 310, "y": 715, "w": 150, "h": 70 },
+          "spawnPoint": { "x": 385, "y": 665 }
+        },
+        {
+          "code": "DOOR-HAL-DIV",
+          "linkId": "D06",
+          "targetRoom": "divanchiki",
+          "targetDoorId": "DOOR-DIV-HAL",
+          "wallEdge": "south",
+          "doorStyle": "Wide wooden double doors leading to «Диванчики»",
+          "labelUa": "Диванчики",
+          "rect": { "x": 1050, "y": 790, "w": 170, "h": 98 },
+          "doormatRect": { "x": 1060, "y": 715, "w": 150, "h": 70 },
+          "spawnPoint": { "x": 1135, "y": 665 }
+        },
+        {
+          "code": "DOOR-HAL-CHR",
+          "linkId": "D05",
+          "targetRoom": "choreography",
+          "targetDoorId": "DOOR-CHR-HAL",
+          "wallEdge": "east",
+          "doorStyle": "Wooden side door with brass handle leading to Choreography hall",
+          "labelUa": "Танцзал",
+          "rect": { "x": 1495, "y": 430, "w": 92, "h": 130 },
+          "doormatRect": { "x": 1406, "y": 440, "w": 84, "h": 110 },
+          "spawnPoint": { "x": 1345, "y": 495 }
+        }
+      ],
+      "objects": [
+        {
+          "code": "OBJ-HAL-SCREEN",
+          "label": "Stage Projection Screen & Burgundy Curtains",
+          "labelUa": "Спільне відео",
+          "rect": { "x": 510, "y": 24, "w": 520, "h": 135 },
+          "interactionMode": "click_or_E",
+          "triggerAction": "open_concert_video",
+          "radius": 180
+        },
+        {
+          "code": "OBJ-HAL-PODIUM",
+          "label": "Principal Wooden Podium & Mic",
+          "labelUa": "Промова директора",
+          "rect": { "x": 1065, "y": 148, "w": 110, "h": 112 },
+          "interactionMode": "click_or_E",
+          "triggerAction": "open_principal_speech",
+          "radius": 130
+        },
+        {
+          "code": "OBJ-HAL-PHOTO-1",
+          "label": "Framed School Photo 1 (NW Wall)",
+          "labelUa": "Шкільне фото 1",
+          "rect": { "x": 165, "y": 32, "w": 105, "h": 72 },
+          "interactionMode": "click_only",
+          "triggerAction": "open_photo_0",
+          "radius": 110
+        },
+        {
+          "code": "OBJ-HAL-PHOTO-2",
+          "label": "Framed School Photo 2 (NW Wall)",
+          "labelUa": "Шкільне фото 2",
+          "rect": { "x": 320, "y": 32, "w": 105, "h": 72 },
+          "interactionMode": "click_only",
+          "triggerAction": "open_photo_1",
+          "radius": 110
+        },
+        {
+          "code": "OBJ-HAL-PHOTO-3",
+          "label": "Framed School Photo 3 (NE Wall)",
+          "labelUa": "Шкільне фото 3",
+          "rect": { "x": 1225, "y": 32, "w": 105, "h": 72 },
+          "interactionMode": "click_only",
+          "triggerAction": "open_photo_2",
+          "radius": 110
+        },
+        {
+          "code": "OBJ-HAL-PHOTO-4",
+          "label": "Framed School Photo 4 (E Wall Upper)",
+          "labelUa": "Шкільне фото 4",
+          "rect": { "x": 1506, "y": 230, "w": 68, "h": 110 },
+          "interactionMode": "click_only",
+          "triggerAction": "open_photo_3",
+          "radius": 110
+        },
+        {
+          "code": "OBJ-HAL-PHOTO-5",
+          "label": "Framed School Photo 5 (E Wall Lower)",
+          "labelUa": "Шкільне фото 5",
+          "rect": { "x": 1506, "y": 620, "w": 68, "h": 110 },
+          "interactionMode": "click_only",
+          "triggerAction": "open_photo_4",
+          "radius": 110
+        }
+      ],
+      "seats": [
+        { "code": "SEAT-HAL-L1", "clusterId": "hall_left_r1", "label": "Left Row 1", "x": 310, "y": 430, "facing": "up" },
+        { "code": "SEAT-HAL-L2", "clusterId": "hall_left_r1", "label": "Left Row 1", "x": 400, "y": 430, "facing": "up" },
+        { "code": "SEAT-HAL-L3", "clusterId": "hall_left_r1", "label": "Left Row 1", "x": 490, "y": 430, "facing": "up" },
+        { "code": "SEAT-HAL-L4", "clusterId": "hall_left_r2", "label": "Left Row 2", "x": 310, "y": 545, "facing": "up" },
+        { "code": "SEAT-HAL-L5", "clusterId": "hall_left_r2", "label": "Left Row 2", "x": 400, "y": 545, "facing": "up" },
+        { "code": "SEAT-HAL-L6", "clusterId": "hall_left_r2", "label": "Left Row 2", "x": 490, "y": 545, "facing": "up" },
+        { "code": "SEAT-HAL-R1", "clusterId": "hall_right_r1", "label": "Right Row 1", "x": 960, "y": 430, "facing": "up" },
+        { "code": "SEAT-HAL-R2", "clusterId": "hall_right_r1", "label": "Right Row 1", "x": 1050, "y": 430, "facing": "up" },
+        { "code": "SEAT-HAL-R3", "clusterId": "hall_right_r1", "label": "Right Row 1", "x": 1140, "y": 430, "facing": "up" },
+        { "code": "SEAT-HAL-R4", "clusterId": "hall_right_r2", "label": "Right Row 2", "x": 960, "y": 545, "facing": "up" },
+        { "code": "SEAT-HAL-R5", "clusterId": "hall_right_r2", "label": "Right Row 2", "x": 1050, "y": 545, "facing": "up" },
+        { "code": "SEAT-HAL-R6", "clusterId": "hall_right_r2", "label": "Right Row 2", "x": 1140, "y": 545, "facing": "up" }
+      ],
+      "obstacles": [
+        { "code": "OBS-HAL-STAGE-STEP", "label": "Stage Front Lip (walkable stairs at center)", "rect": { "x": 380, "y": 112, "w": 840, "h": 150 } }
+      ],
+      "props": [
+        { "code": "PROP-HAL-ROWS-L", "label": "Auditorium Seat Block (Left)", "rect": { "x": 255, "y": 400, "w": 295, "h": 205 } },
+        { "code": "PROP-HAL-ROWS-R", "label": "Auditorium Seat Block (Right)", "rect": { "x": 905, "y": 400, "w": 295, "h": 205 } },
+        { "code": "PROP-HAL-PLANT-NW", "label": "Stage Palm (West)", "rect": { "x": 125, "y": 135, "w": 90, "h": 90 } },
+        { "code": "PROP-HAL-PLANT-NE", "label": "Stage Palm (East)", "rect": { "x": 1380, "y": 135, "w": 90, "h": 90 } }
+      ],
+      "regenerationPrompt": "16:9 full-bleed colored-pencil and warm watercolor illustration of a cozy sunlit school auditorium / concert hall with warm wooden plank floor (#E8F5E9). Fill the entire 1600×900 canvas edge-to-edge with zero blank outer borders. Place elements STRICTLY per the coded blueprint: raised wooden stage along the NORTH wall with burgundy curtains, white projection screen, and wooden podium with mic at right-of-stage (#FB8C00); 5 blank framed watercolor picture frames mounted cleanly on the walls (2 NW, 1 NE, 2 East wall); 2 sunlit arched windows on the WEST wall; wide center aisle separating two neat blocks of wooden auditorium seats; 3 REAL painted wooden exits with woven doormats — grand double doors on SOUTH-WEST (D03, #E53935), double doors on SOUTH-EAST (D06, #E53935), and side wooden door on EAST wall (D05, #E53935). Keep potted palms clear of doors. NO text, NO numbers, NO labels, NO UI icons."
+    },
+    "choreography": {
+      "id": "choreography",
+      "icon": "🩰",
+      "titleUa": "Хореографічна зала",
+      "shortUa": "Танцзал",
+      "roleUa": "Міні-гра QTE біля станка",
+      "isOutdoor": false,
+      "currentImage": "public/assets/rooms/choreography.jpg",
+      "audioZone": { "ambient": "choreography_ukrainian_folk.mp3", "hearing": { "quiet": 150, "normal": 270, "hall": 450 } },
+      "spawn": { "x": 760, "y": 540 },
+      "walkablePoly": [
+        { "x": 90, "y": 165 },
+        { "x": 1510, "y": 165 },
+        { "x": 1510, "y": 805 },
+        { "x": 90, "y": 805 }
+      ],
+      "walls": [
+        { "code": "WALL-CHR-N", "label": "North Mirror & Barre Wall", "rect": { "x": 0, "y": 0, "w": 1600, "h": 110 } },
+        { "code": "WALL-CHR-W", "label": "West Wall", "rect": { "x": 0, "y": 110, "w": 100, "h": 790 } },
+        { "code": "WALL-CHR-E", "label": "East Window Wall", "rect": { "x": 1500, "y": 110, "w": 100, "h": 790 } },
+        { "code": "WALL-CHR-S", "label": "South Wall", "rect": { "x": 0, "y": 795, "w": 1600, "h": 105 } }
+      ],
+      "windows": [
+        { "code": "WIN-CHR-1", "edge": "east", "rect": { "x": 1510, "y": 210, "w": 72, "h": 160 } },
+        { "code": "WIN-CHR-2", "edge": "east", "rect": { "x": 1510, "y": 430, "w": 72, "h": 160 } },
+        { "code": "WIN-CHR-3", "edge": "east", "rect": { "x": 1510, "y": 640, "w": 72, "h": 130 } }
+      ],
+      "doors": [
+        {
+          "code": "DOOR-CHR-HAL",
+          "linkId": "D05",
+          "targetRoom": "concert_hall",
+          "targetDoorId": "DOOR-HAL-CHR",
+          "wallEdge": "west",
+          "doorStyle": "Wooden corridor door with doormat leading to Concert Hall",
+          "labelUa": "Актовий зал",
+          "rect": { "x": 12, "y": 430, "w": 92, "h": 130 },
+          "doormatRect": { "x": 110, "y": 440, "w": 84, "h": 110 },
+          "spawnPoint": { "x": 255, "y": 495 }
+        },
+        {
+          "code": "DOOR-CHR-DIV",
+          "linkId": "D07",
+          "targetRoom": "divanchiki",
+          "targetDoorId": "DOOR-DIV-CHR",
+          "wallEdge": "south",
+          "doorStyle": "Wooden school door with doormat leading to «Диванчики»",
+          "labelUa": "Диванчики",
+          "rect": { "x": 420, "y": 790, "w": 130, "h": 98 },
+          "doormatRect": { "x": 425, "y": 715, "w": 120, "h": 70 },
+          "spawnPoint": { "x": 485, "y": 665 }
+        },
+        {
+          "code": "DOOR-CHR-11B",
+          "linkId": "D08",
+          "targetRoom": "classroom_11b",
+          "targetDoorId": "DOOR-11B-CHR",
+          "wallEdge": "south",
+          "doorStyle": "Wooden classroom corridor door with doormat leading to 11-B",
+          "labelUa": "11-Б",
+          "rect": { "x": 1140, "y": 790, "w": 130, "h": 98 },
+          "doormatRect": { "x": 1145, "y": 715, "w": 120, "h": 70 },
+          "spawnPoint": { "x": 1205, "y": 665 }
+        }
+      ],
+      "objects": [
+        {
+          "code": "OBJ-CHR-BARRE",
+          "label": "Full-Length Wall Mirror & Ballet Barre (Станок)",
+          "labelUa": "Станок — QTE та батл",
+          "rect": { "x": 240, "y": 112, "w": 920, "h": 98 },
+          "interactionMode": "click_or_E",
+          "triggerAction": "open_qte_panel",
+          "radius": 130
+        },
+        {
+          "code": "OBJ-CHR-RECORD",
+          "label": "Vintage Record Player & Speaker Table",
+          "labelUa": "Платівка «Проліску»",
+          "rect": { "x": 1275, "y": 118, "w": 150, "h": 98 },
+          "interactionMode": "click_or_E",
+          "triggerAction": "play_prolisok_toast",
+          "radius": 115
+        },
+        {
+          "code": "OBJ-CHR-GEAR",
+          "label": "Yoga Mats, Water Cooler & Shoe Bags",
+          "labelUa": "Спортінвентар",
+          "rect": { "x": 125, "y": 640, "w": 170, "h": 120 },
+          "interactionMode": "click_only",
+          "triggerAction": "show_equipment_toast",
+          "radius": 95
+        }
+      ],
+      "seats": [
+        { "code": "SEAT-CHR-1", "clusterId": "choreo_bench_east", "label": "Window Bench", "x": 1385, "y": 395, "facing": "left" },
+        { "code": "SEAT-CHR-2", "clusterId": "choreo_bench_east", "label": "Window Bench", "x": 1385, "y": 465, "facing": "left" }
+      ],
+      "obstacles": [],
+      "props": [
+        { "code": "PROP-CHR-BENCH", "label": "Wooden Studio Bench", "rect": { "x": 1355, "y": 355, "w": 75, "h": 155 } },
+        { "code": "PROP-CHR-DANCE-ZONE", "label": "Open Center Parquet Dance Floor", "rect": { "x": 380, "y": 290, "w": 760, "h": 340 } },
+        { "code": "PROP-CHR-PLANT-NW", "label": "Corner Potted Plant", "rect": { "x": 120, "y": 120, "w": 75, "h": 75 } }
+      ],
+      "barreSlots": [
+        { "code": "BARRE-1", "x": 390, "y": 230 },
+        { "code": "BARRE-2", "x": 540, "y": 230 },
+        { "code": "BARRE-3", "x": 690, "y": 230 },
+        { "code": "BARRE-4", "x": 840, "y": 230 },
+        { "code": "BARRE-5", "x": 990, "y": 230 }
+      ],
+      "regenerationPrompt": "16:9 full-bleed colored-pencil and warm watercolor illustration of a spacious sunlit Ukrainian school dance studio (choreography hall) with golden parquet wood floor (#E8F5E9). Fill the entire 1600×900 canvas edge-to-edge with zero blank outer borders. Follow the coded blueprint positions EXACTLY: full-length mirror with double wooden ballet barre (Станок) spanning across the NORTH wall x=240..1160 (#FB8C00); vintage vinyl record player table and speaker in the NE corner (#FB8C00); 3 tall sunlit arched windows with cream curtains along the EAST wall (#B3E5FC); small bench under windows; yoga mats, water cooler, and ballet shoe bags tucked into the SW corner; large open dance floor in the center for dancing groups; 3 REAL painted wooden school doors with woven doormats — WEST wall center (D05, #E53935), SOUTH-WEST wall (D07, #E53935), and SOUTH-EAST wall (D08, #E53935). NO text, NO numbers, NO labels, NO UI icons."
+    },
+    "classroom_11b": {
+      "id": "classroom_11b",
+      "icon": "📐",
+      "titleUa": "Кабінет 11-Б",
+      "shortUa": "11-Б",
+      "roleUa": "Математика та книги юності",
+      "isOutdoor": false,
+      "currentImage": "public/assets/rooms/classroom_11b.jpg",
+      "audioZone": { "ambient": "classroom_11b_study.mp3", "hearing": { "quiet": 125, "normal": 225, "hall": 370 }, "clusterDamping": 0.34 },
+      "spawn": { "x": 270, "y": 490 },
+      "walkablePoly": [
+        { "x": 90, "y": 185 },
+        { "x": 1510, "y": 185 },
+        { "x": 1510, "y": 805 },
+        { "x": 90, "y": 805 }
+      ],
+      "walls": [
+        { "code": "WALL-11B-N", "label": "North Wall", "rect": { "x": 0, "y": 0, "w": 1600, "h": 110 } },
+        { "code": "WALL-11B-W", "label": "West Wall", "rect": { "x": 0, "y": 110, "w": 100, "h": 790 } },
+        { "code": "WALL-11B-E", "label": "East Window Wall", "rect": { "x": 1500, "y": 110, "w": 100, "h": 790 } },
+        { "code": "WALL-11B-S", "label": "South Wall", "rect": { "x": 0, "y": 795, "w": 1600, "h": 105 } }
+      ],
+      "windows": [
+        { "code": "WIN-11B-1", "edge": "east", "rect": { "x": 1510, "y": 230, "w": 72, "h": 180 } },
+        { "code": "WIN-11B-2", "edge": "east", "rect": { "x": 1510, "y": 480, "w": 72, "h": 180 } }
+      ],
+      "doors": [
+        {
+          "code": "DOOR-11B-CHR",
+          "linkId": "D08",
+          "targetRoom": "choreography",
+          "targetDoorId": "DOOR-CHR-11B",
+          "wallEdge": "north",
+          "doorStyle": "Wooden school classroom door leading to Choreography hall",
+          "labelUa": "Танцзал",
+          "rect": { "x": 200, "y": 16, "w": 130, "h": 98 },
+          "doormatRect": { "x": 205, "y": 118, "w": 120, "h": 70 },
+          "spawnPoint": { "x": 265, "y": 250 }
+        },
+        {
+          "code": "DOOR-11B-DIV",
+          "linkId": "D09",
+          "targetRoom": "divanchiki",
+          "targetDoorId": "DOOR-DIV-11B",
+          "wallEdge": "west",
+          "doorStyle": "Wooden school classroom door leading to «Диванчики»",
+          "labelUa": "Диванчики",
+          "rect": { "x": 12, "y": 430, "w": 92, "h": 130 },
+          "doormatRect": { "x": 110, "y": 440, "w": 84, "h": 110 },
+          "spawnPoint": { "x": 255, "y": 495 }
+        }
+      ],
+      "objects": [
+        {
+          "code": "OBJ-11B-BOARD",
+          "label": "Green Chalkboard with Geometry Drawings",
+          "labelUa": "Класна дошка",
+          "rect": { "x": 450, "y": 20, "w": 680, "h": 100 },
+          "interactionMode": "click_or_E",
+          "triggerAction": "chalkboard_math_joke",
+          "radius": 140
+        },
+        {
+          "code": "OBJ-11B-BOOKSHELF",
+          "label": "Tall Wooden Bookshelf (Youth Books)",
+          "labelUa": "Книги нашої юності",
+          "rect": { "x": 1265, "y": 118, "w": 200, "h": 110 },
+          "interactionMode": "click_or_E",
+          "triggerAction": "open_book_gallery",
+          "radius": 140
+        }
+      ],
+      "seats": [
+        { "code": "SEAT-11B-D1A", "clusterId": "desk_1", "label": "Desk 1", "x": 455, "y": 395, "facing": "up" },
+        { "code": "SEAT-11B-D1B", "clusterId": "desk_1", "label": "Desk 1", "x": 545, "y": 395, "facing": "up" },
+        { "code": "SEAT-11B-D2A", "clusterId": "desk_2", "label": "Desk 2", "x": 455, "y": 545, "facing": "up" },
+        { "code": "SEAT-11B-D2B", "clusterId": "desk_2", "label": "Desk 2", "x": 545, "y": 545, "facing": "up" },
+        { "code": "SEAT-11B-D3A", "clusterId": "desk_3", "label": "Desk 3 (Kamchatka)", "x": 455, "y": 695, "facing": "up" },
+        { "code": "SEAT-11B-D3B", "clusterId": "desk_3", "label": "Desk 3 (Kamchatka)", "x": 545, "y": 695, "facing": "up" },
+        { "code": "SEAT-11B-D4A", "clusterId": "desk_4", "label": "Desk 4", "x": 965, "y": 395, "facing": "up" },
+        { "code": "SEAT-11B-D4B", "clusterId": "desk_4", "label": "Desk 4", "x": 1055, "y": 395, "facing": "up" },
+        { "code": "SEAT-11B-D5A", "clusterId": "desk_5", "label": "Desk 5", "x": 965, "y": 545, "facing": "up" },
+        { "code": "SEAT-11B-D5B", "clusterId": "desk_5", "label": "Desk 5", "x": 1055, "y": 545, "facing": "up" },
+        { "code": "SEAT-11B-D6A", "clusterId": "desk_6", "label": "Desk 6", "x": 965, "y": 695, "facing": "up" },
+        { "code": "SEAT-11B-D6B", "clusterId": "desk_6", "label": "Desk 6", "x": 1055, "y": 695, "facing": "up" }
+      ],
+      "obstacles": [],
+      "props": [
+        { "code": "PROP-11B-DESK-1", "label": "Wooden Desk 1", "rect": { "x": 410, "y": 330, "w": 180, "h": 75 } },
+        { "code": "PROP-11B-DESK-2", "label": "Wooden Desk 2", "rect": { "x": 410, "y": 480, "w": 180, "h": 75 } },
+        { "code": "PROP-11B-DESK-3", "label": "Wooden Desk 3", "rect": { "x": 410, "y": 630, "w": 180, "h": 75 } },
+        { "code": "PROP-11B-DESK-4", "label": "Wooden Desk 4", "rect": { "x": 920, "y": 330, "w": 180, "h": 75 } },
+        { "code": "PROP-11B-DESK-5", "label": "Wooden Desk 5", "rect": { "x": 920, "y": 480, "w": 180, "h": 75 } },
+        { "code": "PROP-11B-DESK-6", "label": "Wooden Desk 6", "rect": { "x": 920, "y": 630, "w": 180, "h": 75 } },
+        { "code": "PROP-11B-PLANT-1", "label": "Hanging Plant / Window Fern", "rect": { "x": 1390, "y": 695, "w": 80, "h": 80 } }
+      ],
+      "regenerationPrompt": "16:9 full-bleed colored-pencil and warm watercolor illustration of a cozy sunlit school math classroom (11-B) with warm oak plank floor (#E8F5E9). Fill the entire 1600×900 canvas edge-to-edge with zero blank outer borders. Follow the coded blueprint positions EXACTLY: large green wooden-framed chalkboard with faint chalk geometry triangles/circles on the NORTH wall x=450..1130 (#FB8C00); tall wooden bookshelf filled with colorful nostalgic books in the NE corner (#FB8C00); 2 sunlit arched windows with hanging ferns on the EAST wall (#B3E5FC); 6 two-seat wooden school desks with chairs arranged cleanly in 2 wide columns × 3 rows with wide center aisle; 2 REAL painted wooden school doors with woven doormats — NORTH-WEST wall left of chalkboard (D08, #E53935) and WEST wall center (D09, #E53935). NO text, NO numbers, NO labels, NO UI icons."
+    },
+    "divanchiki": {
+      "id": "divanchiki",
+      "icon": "🛋️",
+      "titleUa": "«Диванчики»",
+      "shortUa": "Диванчики",
+      "roleUa": "Головний соціальний хаб",
+      "isOutdoor": false,
+      "currentImage": "public/assets/rooms/divanchiki.jpg",
+      "audioZone": { "ambient": "divanchiki_soft_jazz_breeze.mp3", "hearing": { "quiet": 140, "normal": 250, "hall": 410 }, "clusterDamping": 0.36 },
+      "spawn": { "x": 800, "y": 465 },
+      "walkablePoly": [
+        { "x": 90, "y": 175 },
+        { "x": 1510, "y": 175 },
+        { "x": 1510, "y": 805 },
+        { "x": 90, "y": 805 }
+      ],
+      "walls": [
+        { "code": "WALL-DIV-N", "label": "North Wall", "rect": { "x": 0, "y": 0, "w": 1600, "h": 110 } },
+        { "code": "WALL-DIV-W", "label": "West Wall", "rect": { "x": 0, "y": 110, "w": 100, "h": 790 } },
+        { "code": "WALL-DIV-E", "label": "East Wall", "rect": { "x": 1500, "y": 110, "w": 100, "h": 790 } },
+        { "code": "WALL-DIV-S", "label": "South Terrace Wall", "rect": { "x": 0, "y": 795, "w": 1600, "h": 105 } }
+      ],
+      "windows": [
+        { "code": "WIN-DIV-1", "edge": "north", "rect": { "x": 705, "y": 24, "w": 170, "h": 76 } },
+        { "code": "WIN-DIV-2", "edge": "west", "rect": { "x": 18, "y": 200, "w": 72, "h": 150 } },
+        { "code": "WIN-DIV-3", "edge": "east", "rect": { "x": 1510, "y": 200, "w": 72, "h": 150 } },
+        { "code": "WIN-DIV-4", "edge": "south", "rect": { "x": 1120, "y": 808, "w": 170, "h": 70 } }
+      ],
+      "doors": [
+        {
+          "code": "DOOR-DIV-HAL",
+          "linkId": "D06",
+          "targetRoom": "concert_hall",
+          "targetDoorId": "DOOR-HAL-DIV",
+          "wallEdge": "north",
+          "doorStyle": "Warm wooden double doors with transom glass leading to Concert Hall",
+          "labelUa": "Актовий зал",
+          "rect": { "x": 380, "y": 16, "w": 170, "h": 98 },
+          "doormatRect": { "x": 395, "y": 118, "w": 140, "h": 68 },
+          "spawnPoint": { "x": 465, "y": 250 }
+        },
+        {
+          "code": "DOOR-DIV-CHR",
+          "linkId": "D07",
+          "targetRoom": "choreography",
+          "targetDoorId": "DOOR-CHR-DIV",
+          "wallEdge": "north",
+          "doorStyle": "Warm arched wooden door leading to Choreography hall",
+          "labelUa": "Танцзал",
+          "rect": { "x": 1070, "y": 16, "w": 130, "h": 98 },
+          "doormatRect": { "x": 1075, "y": 118, "w": 120, "h": 68 },
+          "spawnPoint": { "x": 1135, "y": 250 }
+        },
+        {
+          "code": "DOOR-DIV-LOB",
+          "linkId": "D04",
+          "targetRoom": "lobby",
+          "targetDoorId": "DOOR-LOB-DIV",
+          "wallEdge": "west",
+          "doorStyle": "Warm wooden corridor doorway leading back to Lobby",
+          "labelUa": "Фойє",
+          "rect": { "x": 12, "y": 430, "w": 92, "h": 130 },
+          "doormatRect": { "x": 110, "y": 440, "w": 84, "h": 110 },
+          "spawnPoint": { "x": 255, "y": 495 }
+        },
+        {
+          "code": "DOOR-DIV-11B",
+          "linkId": "D09",
+          "targetRoom": "classroom_11b",
+          "targetDoorId": "DOOR-11B-DIV",
+          "wallEdge": "east",
+          "doorStyle": "Warm wooden classroom corridor door leading to 11-B",
+          "labelUa": "11-Б",
+          "rect": { "x": 1495, "y": 430, "w": 92, "h": 130 },
+          "doormatRect": { "x": 1406, "y": 440, "w": 84, "h": 110 },
+          "spawnPoint": { "x": 1345, "y": 495 }
+        },
+        {
+          "code": "DOOR-DIV-CMP",
+          "linkId": "D10",
+          "targetRoom": "campfire",
+          "targetDoorId": "DOOR-CMP-DIV",
+          "wallEdge": "south",
+          "doorStyle": "Glass-paned wooden terrace French doors opening to evening garden & Campfire",
+          "labelUa": "Вогнище",
+          "rect": { "x": 715, "y": 790, "w": 170, "h": 98 },
+          "doormatRect": { "x": 725, "y": 715, "w": 150, "h": 70 },
+          "spawnPoint": { "x": 800, "y": 660 }
+        }
+      ],
+      "objects": [
+        {
+          "code": "OBJ-DIV-BOOKCASE",
+          "label": "Low Wooden Bookcase & Warm Reading Lamp",
+          "labelUa": "Полиця зі спогадами",
+          "rect": { "x": 135, "y": 130, "w": 180, "h": 70 },
+          "interactionMode": "click_only",
+          "triggerAction": "show_lounge_note",
+          "radius": 100
+        }
+      ],
+      "seats": [
+        { "code": "SEAT-DIV-M1", "clusterId": "sofa_mint", "label": "Mint Sofa", "x": 635, "y": 290, "facing": "down" },
+        { "code": "SEAT-DIV-M2", "clusterId": "sofa_mint", "label": "Mint Sofa", "x": 700, "y": 290, "facing": "down" },
+        { "code": "SEAT-DIV-M3", "clusterId": "sofa_mint", "label": "Mint Sofa", "x": 765, "y": 290, "facing": "down" },
+        { "code": "SEAT-DIV-T1", "clusterId": "sofa_terracotta", "label": "Terracotta Sofa", "x": 850, "y": 290, "facing": "down" },
+        { "code": "SEAT-DIV-T2", "clusterId": "sofa_terracotta", "label": "Terracotta Sofa", "x": 915, "y": 290, "facing": "down" },
+        { "code": "SEAT-DIV-T3", "clusterId": "sofa_terracotta", "label": "Terracotta Sofa", "x": 980, "y": 290, "facing": "down" },
+        { "code": "SEAT-DIV-C1", "clusterId": "sofa_cream_left", "label": "Cream Sofa (SW)", "x": 340, "y": 655, "facing": "up" },
+        { "code": "SEAT-DIV-C2", "clusterId": "sofa_cream_left", "label": "Cream Sofa (SW)", "x": 410, "y": 655, "facing": "up" },
+        { "code": "SEAT-DIV-C3", "clusterId": "sofa_cream_left", "label": "Cream Sofa (SW)", "x": 480, "y": 655, "facing": "up" },
+        { "code": "SEAT-DIV-Y1", "clusterId": "sofa_yellow", "label": "Yellow Sofa (SE)", "x": 1120, "y": 655, "facing": "up" },
+        { "code": "SEAT-DIV-Y2", "clusterId": "sofa_yellow", "label": "Yellow Sofa (SE)", "x": 1190, "y": 655, "facing": "up" },
+        { "code": "SEAT-DIV-Y3", "clusterId": "sofa_yellow", "label": "Yellow Sofa (SE)", "x": 1260, "y": 655, "facing": "up" }
+      ],
+      "obstacles": [],
+      "props": [
+        { "code": "PROP-DIV-SOFA-MINT", "label": "Mint Sofa + Rug & Coffee Table", "rect": { "x": 600, "y": 225, "w": 195, "h": 115 } },
+        { "code": "PROP-DIV-SOFA-TERRA", "label": "Terracotta Sofa + Rug & Table", "rect": { "x": 815, "y": 225, "w": 195, "h": 115 } },
+        { "code": "PROP-DIV-SOFA-CREAM", "label": "Cream Sofa (SW) + Table", "rect": { "x": 300, "y": 610, "w": 220, "h": 100 } },
+        { "code": "PROP-DIV-SOFA-YELLOW", "label": "Yellow Sofa (SE) + Table", "rect": { "x": 1080, "y": 610, "w": 220, "h": 100 } },
+        { "code": "PROP-DIV-PLANT-1", "label": "Corner Potted Plant (NE)", "rect": { "x": 1390, "y": 130, "w": 78, "h": 78 } },
+        { "code": "PROP-DIV-PLANT-2", "label": "Corner Potted Plant (SW)", "rect": { "x": 130, "y": 685, "w": 78, "h": 78 } }
+      ],
+      "regenerationPrompt": "16:9 full-bleed colored-pencil and warm watercolor illustration of a huge sunlit school common lounge («Диванчики») with golden oak plank floor (#E8F5E9). Fill the entire 1600×900 canvas edge-to-edge with zero blank outer borders. Follow the coded blueprint positions EXACTLY — ALL 5 EXITS MUST BE REAL PAINTED DOORS CLEAR OF PLANTS AND SOFAS: (1) NORTH-WEST wall wooden double doors with transom (D06, #E53935); (2) NORTH-EAST wall arched wooden door (D07, #E53935); (3) WEST wall center wooden doorway with mat (D04, #E53935); (4) EAST wall center wooden doorway with mat (D09, #E53935); (5) SOUTH wall center glass-paned wooden French terrace doors peeking out to twilight trees (D10, #E53935). Place sunlit windows between doors, low bookcase + lamp in NW corner (#FB8C00), mint & terracotta sofas grouped in upper-center with rugs & coffee tables, cream sofa SW and yellow sofa SE, leaving wide bright open floor in the center. NO text, NO numbers, NO labels, NO UI icons."
+    },
+    "campfire": {
+      "id": "campfire",
+      "icon": "🔥",
+      "titleUa": "Вогнище",
+      "shortUa": "Вогнище",
+      "roleUa": "Вечірнє вогнище та тости",
+      "isOutdoor": true,
+      "currentImage": "public/assets/rooms/campfire.jpg",
+      "audioZone": { "ambient": "campfire_wood_guitar.mp3", "hearing": { "quiet": 160, "normal": 290, "hall": 480 } },
+      "spawn": { "x": 800, "y": 640 },
+      "walkablePoly": [
+        { "x": 110, "y": 175 },
+        { "x": 1490, "y": 175 },
+        { "x": 1490, "y": 795 },
+        { "x": 110, "y": 795 }
+      ],
+      "walls": [
+        { "code": "WALL-CMP-TREES-N", "label": "Pine & Oak Forest Edge (North)", "rect": { "x": 0, "y": 0, "w": 1600, "h": 115 } },
+        { "code": "WALL-CMP-TREES-W", "label": "Forest Edge (West)", "rect": { "x": 0, "y": 115, "w": 110, "h": 785 } },
+        { "code": "WALL-CMP-TREES-E", "label": "Forest Edge (East)", "rect": { "x": 1490, "y": 115, "w": 110, "h": 785 } },
+        { "code": "WALL-CMP-TREES-S", "label": "Forest Edge (South)", "rect": { "x": 0, "y": 785, "w": 1600, "h": 115 } }
+      ],
+      "windows": [],
+      "doors": [
+        {
+          "code": "DOOR-CMP-DIV",
+          "linkId": "D10",
+          "targetRoom": "divanchiki",
+          "targetDoorId": "DOOR-DIV-CMP",
+          "wallEdge": "north",
+          "doorStyle": "Rustic wooden garden archway gate with fairy lights leading to «Диванчики» terrace",
+          "labelUa": "Диванчики",
+          "rect": { "x": 715, "y": 24, "w": 170, "h": 100 },
+          "doormatRect": { "x": 725, "y": 130, "w": 150, "h": 68 },
+          "spawnPoint": { "x": 800, "y": 245 }
+        },
+        {
+          "code": "DOOR-CMP-STR",
+          "linkId": "D02",
+          "targetRoom": "street",
+          "targetDoorId": "DOOR-STR-CMP",
+          "wallEdge": "west",
+          "doorStyle": "Wooden forest trail archway gate leading back toward Street fence",
+          "labelUa": "Вулиця",
+          "rect": { "x": 16, "y": 420, "w": 102, "h": 150 },
+          "doormatRect": { "x": 124, "y": 430, "w": 84, "h": 130 },
+          "spawnPoint": { "x": 275, "y": 495 }
+        }
+      ],
+      "objects": [
+        {
+          "code": "OBJ-CMP-CRATE",
+          "label": "Blankets, Wooden Crate, Lantern & 2 Mugs",
+          "labelUa": "Тост біля вогнища",
+          "rect": { "x": 1190, "y": 215, "w": 185, "h": 125 },
+          "interactionMode": "click_or_E",
+          "triggerAction": "send_campfire_toast",
+          "radius": 140
+        }
+      ],
+      "seats": [
+        { "code": "SEAT-CMP-1", "clusterId": "fire_circle", "label": "NW Log Bench", "x": 580, "y": 335, "facing": "down" },
+        { "code": "SEAT-CMP-2", "clusterId": "fire_circle", "label": "NE Log Bench", "x": 1020, "y": 335, "facing": "down" },
+        { "code": "SEAT-CMP-3", "clusterId": "fire_circle", "label": "West Stump", "x": 450, "y": 480, "facing": "right" },
+        { "code": "SEAT-CMP-4", "clusterId": "fire_circle", "label": "East Log", "x": 1150, "y": 480, "facing": "left" },
+        { "code": "SEAT-CMP-5", "clusterId": "fire_circle", "label": "SW Log Bench", "x": 580, "y": 625, "facing": "up" },
+        { "code": "SEAT-CMP-6", "clusterId": "fire_circle", "label": "SE Log Bench", "x": 1020, "y": 625, "facing": "up" }
+      ],
+      "obstacles": [
+        { "code": "OBS-CMP-FIRE", "label": "Stone Campfire Ring & Flames", "circle": { "cx": 800, "cy": 480, "r": 95 } }
+      ],
+      "props": [
+        { "code": "PROP-CMP-LIGHTS-W", "label": "String Fairy Lights (West Canopy)", "rect": { "x": 220, "y": 135, "w": 450, "h": 34 } },
+        { "code": "PROP-CMP-LIGHTS-E", "label": "String Fairy Lights (East Canopy)", "rect": { "x": 930, "y": 135, "w": 450, "h": 34 } },
+        { "code": "PROP-CMP-LOG-NW", "label": "NW Log Bench", "rect": { "x": 510, "y": 300, "w": 140, "h": 65 } },
+        { "code": "PROP-CMP-LOG-NE", "label": "NE Log Bench", "rect": { "x": 950, "y": 300, "w": 140, "h": 65 } },
+        { "code": "PROP-CMP-LOG-SW", "label": "SW Log Bench", "rect": { "x": 510, "y": 595, "w": 140, "h": 65 } },
+        { "code": "PROP-CMP-LOG-SE", "label": "SE Log Bench", "rect": { "x": 950, "y": 595, "w": 140, "h": 65 } }
+      ],
+      "regenerationPrompt": "16:9 full-bleed colored-pencil and warm watercolor illustration of a cozy twilight forest campfire clearing surrounded by pine and oak trees hung with warm glowing string lights. Fill the ENTIRE 1600×900 canvas edge-to-edge with zero blank cream vignette margins. Follow the coded blueprint positions EXACTLY: stone-ringed glowing campfire centered at (800, 480) (#8E24AA); 4 wooden log benches, 1 stump (left), and 1 round log (right) forming a wide spacious circle around the fire; cozy wooden crate with folded blankets, warm lantern, and 2 enamel mugs at NE (x=1190..1375, y=215..340, #FB8C00); 2 REAL rustic wooden archway trail gates — NORTH center gate with string lights (D10, #E53935) and WEST center forest trail gate (D02, #E53935). NO text, NO numbers, NO labels, NO UI icons."
+    }
+  }
+}

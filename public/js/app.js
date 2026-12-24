@@ -72,6 +72,7 @@ function getAllTrackedActivities() {
   for (const roomId of ROOM_ORDER) {
     const room = ROOMS[roomId];
     for (const hs of room?.hotspots || []) {
+      if (hs.trackable === false) continue;
       list.push({ roomId, id: hs.id, labelUa: hs.labelUa });
     }
   }
@@ -246,7 +247,7 @@ function markActivityChecked(activityId) {
 }
 
 function getRoomProgress(roomId) {
-  const hotspots = ROOMS[roomId]?.hotspots || [];
+  const hotspots = (ROOMS[roomId]?.hotspots || []).filter((hs) => hs.trackable !== false);
   const total = hotspots.length;
   const done = hotspots.filter((hs) => state.checkedActivities.has(hs.id)).length;
   return { done, total };
@@ -388,6 +389,18 @@ function handleHotspotTrigger(hs) {
       sendEmoji('🥂');
       showToast('Тост біля вогнища! За 11-Б! 🥂🔥', 'good', 2400);
       break;
+    case 'uniform_hooks':
+      openOnboarding();
+      break;
+    case 'chalkboard_joke':
+      showToast('Дошка 11-Б: «Доведіть, що шкільні роки найкращі» 📐', 'normal', 2600);
+      break;
+    case 'lounge_bookcase':
+      showToast('Затишна поличка на «Диванчиках» — скоро додамо записки класу 📚', 'normal', 2400);
+      break;
+    case 'studio_gear':
+      showToast('Килимки, вода і змінні чешки для танцюристів «Проліску» 🩰', 'normal', 2200);
+      break;
     default:
       triggerContextAction(ROOM_CONTEXT_ACTIONS[state.currentRoomId]?.action);
       break;
@@ -441,8 +454,9 @@ function updateInteractPrompt() {
 
 function getRoomCropZoom(roomId) {
   if (roomId === 'campfire') return 1.1;
-  if (roomId === 'street') return 1.04;
-  return 1.07;
+  if (roomId === 'street') return 1.05;
+  if (roomId === 'classroom_11b') return 1.08;
+  return 1.06;
 }
 
 function updateStageCamera(pos) {
@@ -672,7 +686,7 @@ function renderChecklist() {
 
   el.checklistList.innerHTML = ROOM_ORDER.map((roomId) => {
     const room = getRoom(roomId);
-    const hotspots = room.hotspots || [];
+    const hotspots = (room.hotspots || []).filter((hs) => hs.trackable !== false);
     const prog = getRoomProgress(roomId);
     return `
       <div class="checklist-room-card">
@@ -992,7 +1006,7 @@ function setupUiBindings() {
 
   el.stageViewport?.addEventListener('pointerdown', (event) => {
     if (!state.entered || event.button !== 0) return;
-    if (event.target.closest('.fy-pin-btn, .fy-avatar.is-remote, .enter-overlay, .interact-prompt')) return;
+    if (event.target.closest('.fy-pin-btn, .fy-zone-door, .fy-zone-object, .fy-avatar.is-remote, .enter-overlay, .interact-prompt')) return;
     if (document.querySelector('.modal-backdrop') || choreographyQte.isPlaying) return;
 
     const rect = (el.stageWorld || el.stageViewport).getBoundingClientRect();
@@ -1146,7 +1160,7 @@ function frame(now) {
 
   const pos = movement.step(dt, roomPeers);
   const room = getRoom(state.currentRoomId);
-  const baseAudio = room.audioParams || { refDistance: 120, rolloffFactor: 1.6, maxDistance: 380 };
+  const baseAudio = room.audioParams || { refDistance: 120, rolloffFactor: 1.6, maxDistance: 260 };
   const radiusScale = getSoundRadiusPreset().scale;
   const audioParams = {
     ...baseAudio,

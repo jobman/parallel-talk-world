@@ -38,7 +38,7 @@ To add a feature, drop a new `.md` file in [`features/`](features/) (copy [`_tem
 
 ### Rooms Composition (Flow)
 
-The prototype now has nine locations. Two additional rooms are accessible after registration from the sidebar or on foot. **Туалет** connects to **Фойє** and **Курилка** connects to **Вулиця**. The original seven-room diagrams below predate this extension.
+The prototype now has 12 locations and starts with an avatar studio. The lobby connects to the restroom, gym, library and physics room. The street has table tennis and a path to the smoking area. See [games and avatar agent API](games.ru.md). The original seven-room diagrams below predate this extension.
 
 After registering in **`Реєстрація / Фойє`**, there are **no host-controlled door locks** (`Ведучий` panel was removed) — guests roam freely. **`«Диванчики»`** acts as the central non-linear hub connecting all rooms, and the slim right-hand room-icon rail shows live room headcounts and completion dots (`✓` / `•`).
 

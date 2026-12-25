@@ -24,6 +24,7 @@ const HOTSPOT_ICON_MAP = {
   registration: '📋',
   principal_speech: '🎤',
   video_screen: '🎬',
+  ping: '🏓',
   photo_frame: '🖼️',
   qte_barre: '🩰',
   music_info: '🎵',

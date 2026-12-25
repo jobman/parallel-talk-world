@@ -112,7 +112,9 @@ function pickRecorderMimeType() {
   return candidates.find((t) => MediaRecorder.isTypeSupported?.(t)) || '';
 }
 
+import { studio } from './studio.js';
 export function openRegistrationModal({
+  startStudio = false,
   initialProfile = null,
   portraits = [],
   uniforms = [],
@@ -149,6 +151,7 @@ export function openRegistrationModal({
       ? initialProfile.portraitId
       : portraits[0]?.id || 'olena_bob',
     customPhotoDataUrl: initialProfile?.customPhotoDataUrl || null,
+    design: initialProfile?.design,
     camStream: null,
     camError: '',
     photoError: '',
@@ -546,7 +549,8 @@ export function openRegistrationModal({
         <div class="clipboard-clip" aria-hidden="true"></div>
         <div class="modal-header">
           <div class="modal-title-group">
-            <h2>Анкета випускника 11-Б</h2>
+            <h2>Аватар випускника 11-Б</h2>
+            <button type="button" class="btn btn-soft" data-studio>🎨 Портрет, пензель та агент</button>
             <p>Оберіть шкільну форму, аксесуар за правилами гімназії, взуття та бейдж-мем.</p>
           </div>
           <button type="button" class="modal-close" data-action="close" aria-label="Закрити">&times;</button>
@@ -739,6 +743,7 @@ export function openRegistrationModal({
 
     updatePreviewOnly();
 
+    backdrop.querySelector('[data-studio]').onclick = editPortrait;
     backdrop.querySelectorAll('[data-action="close"]').forEach((btn) => {
       btn.addEventListener('click', () => close(true));
     });
@@ -871,6 +876,7 @@ export function openRegistrationModal({
         boyAccessory: state.boyAccessory,
         footwear: state.footwear,
         customPhotoDataUrl: state.headMode === 'photo' ? state.customPhotoDataUrl : null,
+        design: state.design,
         camOn: state.headMode === 'camera' && Boolean(state.camStream),
         registered: true,
         updatedAt: Date.now(),
@@ -893,6 +899,17 @@ export function openRegistrationModal({
   document.addEventListener('keydown', onKeyDown);
   render();
   modalRoot.appendChild(backdrop);
+  function editPortrait() {
+    studio(state.design, (design, photo, outfit) => {
+      Object.assign(state, outfit);
+      stopCameraPreview();
+      state.design = design;
+      state.customPhotoDataUrl = photo;
+      state.headMode = 'photo';
+      render();
+    });
+  }
+  if (startStudio) editPortrait();
 
   window.setTimeout(() => {
     backdrop.querySelector('#onb-name-input')?.focus();

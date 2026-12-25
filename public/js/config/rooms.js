@@ -20,6 +20,7 @@ export const ROOM_ORDER = [
   'campfire',
   'restroom',
   'smoking',
+  'gym', 'library', 'physics',
 ];
 
 export const SOUND_RADIUS_PRESETS = [
@@ -28,7 +29,32 @@ export const SOUND_RADIUS_PRESETS = [
   { id: 'large', labelUa: 'Широкий', shortUa: 'Зал', scale: 1.65 },
 ];
 
+function gameRoom(id, title, icon, stepLabel, type, labelUa, returnX) {
+  return {
+    id, titleUa: title, shortUa: title, icon, stepLabel, roleUa: labelUa,
+    bg: './assets/rooms/' + id + '.jpg',
+    audio: './assets/audio/chill_lofi_piano.mp3', audioVolume: 0.16,
+    defaultLocked: false, ambientTint: 'rgba(255,211,140,0.1)',
+    spawn: { x: 725, y: 675 },
+    walkablePoly: [{x:115,y:370},{x:260,y:370},{x:360,y:525},
+      {x:1360,y:525},{x:1470,y:810},{x:90,y:810}],
+    obstacles: [], seats: [],
+    doorways: [{
+      id: id + '_to_lobby', x:190, y:410, radius:70,
+      hitRect:{x:45,y:65,w:255,h:410}, doormatRect:{x:110,y:365,w:165,h:110},
+      targetRoom:'lobby', targetSpawn:{x:returnX,y:515},
+      labelUa:'Фойє', requiresRegistered:true,
+    }],
+    hotspots:[{id:type,type,labelUa,x:810,y:490,radius:160,
+      hitRect:{x:550,y:130,w:550,h:390}}],
+    audioParams:{refDistance:95,rolloffFactor:1.8,maxDistance:270},
+  };
+}
+
 export const ROOMS = {
+  gym: gameRoom('gym','Качалка','🏋️','8','bench','Жим лежачи',350),
+  library: gameRoom('library','Бібліотека','📚','9','chess','Шахи',865),
+  physics: gameRoom('physics','Кабінет фізики','⚛️','10','quiz','Вікторина з фізики',1310),
   street: {
     id: 'street',
     isOutdoor: true,
@@ -94,6 +120,9 @@ export const ROOMS = {
     ],
     hotspots: [
       {
+        id: 'ping', type:'ping', x:945, y:665, radius:115, labelUa:'Настільний теніс',
+      },
+      {
         id: 'street_bike_rack',
         type: 'nostalgia_bike',
         trackable: false,
@@ -140,6 +169,18 @@ export const ROOMS = {
       { rect: { x: 465, y: 185, w: 320, h: 145 } },
     ],
     doorways: [
+      {
+        id:'lobby_to_gym', x:350,y:335,radius:55, targetRoom:'gym',
+        targetSpawn:{x:410,y:620},labelUa:'Качалка',requiresRegistered:true,
+      },
+      {
+        id:'lobby_to_library',x:865,y:335,radius:55,targetRoom:'library',
+        targetSpawn:{x:410,y:620},labelUa:'Бібліотека',requiresRegistered:true,
+      },
+      {
+        id:'lobby_to_physics',x:1310,y:335,radius:55,targetRoom:'physics',
+        targetSpawn:{x:410,y:620},labelUa:'Кабінет фізики',requiresRegistered:true,
+      },
       {
         id: 'lobby_to_restroom', x: 800, y: 735, radius: 55,
         targetRoom: 'restroom', targetSpawn: { x: 790, y: 675 },

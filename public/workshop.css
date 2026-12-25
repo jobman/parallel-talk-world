@@ -1,0 +1,37 @@
+.workshop {
+  width:min(570px,95vw); max-height:94dvh; overflow:auto; margin:auto;
+  border:1px solid #c8ae86; border-radius:22px; padding:clamp(12px,3vw,24px);
+  background:#fff8e8; color:#263a3a; box-shadow:0 18px 70px #20180f55;
+  font:16px/1.45 system-ui; text-align:center;
+}
+.workshop::backdrop {background:#1e302daa;backdrop-filter:blur(4px)}
+.workshop header,.workshop label {display:flex;justify-content:space-between;align-items:center;gap:6px}
+.workshop header {font: bold 22px Georgia,serif; margin-bottom:12px}
+.workshop button,.workshop input,.workshop select {
+  background:#fffcf5;color:inherit;border:1px solid #c9bda7;border-radius:10px;
+  cursor:pointer;font:inherit;padding:8px;margin:3px;max-width:100%;
+}
+.workshop button:hover,.workshop button[aria-pressed=true],.workshop .correct {background:#b4dfbb}
+.workshop button:focus-visible {outline:3px solid #ca641e}
+.workshop .accept,.workshop section>button:last-child:not(:disabled) {background:#236157;color:white;padding:10px 18px}
+.workshop .accept {width:100%;margin:12px 0 0}
+.workshop canvas {width:100%;display:block;touch-action:none;border-radius:14px}
+.workshop .studio {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px;margin:12px 0}
+.studio canvas {border-radius:50%;cursor:crosshair;box-shadow:0 0 0 4px white}
+.workshop .parts {font-size:14px}
+.workshop .parts select,.workshop input[type=color] {padding:2px;height:29px}
+.workshop input[type=color] {width:58px}
+.workshop .tools {display:flex;align-items:center;flex-wrap:wrap;justify-content:center;font-size:14px}
+.workshop details {text-align:left;padding:10px;background:#f3ead6;border-radius:12px;margin-top:8px}
+.workshop summary {cursor:pointer;font-weight:600}
+.workshop details input {width:96%;cursor:text}
+.workshop small {display:block}
+.workshop .chessboard {display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,56dvh);margin:auto}
+.workshop .chessboard button {border:0;border-radius:0;margin:0;padding:0;aspect-ratio:1;line-height:1;font-size:min(7vw,5dvh);color:#182734;background:#f4dbaf;font-family:'Segoe UI Symbol',serif}
+.workshop .chessboard .dark {background:#83a697}
+.workshop .chessboard .legal {background:#f5af44;box-shadow:inset 0 0 0 3px #b75d20}
+@media(max-width:480px){
+  .workshop .studio {grid-template-columns:40% 1fr}
+  .workshop .parts {font-size:12px}
+  .workshop .presets button {font-size:13px;padding:6px}
+}

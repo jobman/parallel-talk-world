@@ -13,6 +13,7 @@ import { SimulatedCrowdTransport, LiveKitTransport } from './engine/transport.js
 import { MovementController } from './engine/movement.js';
 import { AvatarLayer } from './engine/avatar-renderer.js';
 import { openRegistrationModal, loadSavedProfile } from './activities/onboarding.js';
+import { play } from './activities/games.js';
 import { ConcertHallActivity } from './activities/concert-hall.js';
 import { ChoreographyQteActivity } from './activities/choreography-qte.js';
 import { openBookGalleryModal } from './activities/classroom-11b.js';
@@ -24,7 +25,10 @@ const SHOW_RING_KEY = 'fy_show_ring_v1';
 const ROOM_CONTEXT_ACTIONS = {
   restroom: { icon: '↩', label: 'У фойє', action: 'leave_side_room' },
   smoking: { icon: '↩', label: 'На вулицю', action: 'leave_side_room' },
-  street: { icon: '📋', label: 'У Фойє', action: 'go_lobby' },
+  street: { icon: '🏓', label: 'Настільний теніс', action: 'ping' },
+  gym: { icon:'🏋️', label:'Жим лежачи', action:'bench' },
+  library: { icon:'♟', label:'Шахи', action:'chess' },
+  physics: { icon:'⚛', label:'Вікторина', action:'quiz' },
   lobby: { icon: '📝', label: 'Реєстрація', action: 'onboarding' },
   concert_hall: { icon: '🎤', label: 'Сцена', action: 'concert_speech' },
   choreography: { icon: '⚔️', label: 'QTE / Батл', action: 'choreo_qte' },
@@ -205,6 +209,7 @@ const state = {
         boyAccessory: savedProfile.boyAccessory === 'bowtie' ? 'bowtie' : 'tie',
         footwear: ['skis', 'red_boots', 'black_cheshky'].includes(savedProfile.footwear) ? savedProfile.footwear : 'black_cheshky',
         customPhotoDataUrl: savedProfile.customPhotoDataUrl || null,
+        design: savedProfile.design,
         registered: Boolean(savedProfile.registered),
         camOn: Boolean(savedProfile.camOn),
       }
@@ -362,6 +367,9 @@ function handleDoorAttempt(door) {
 function handleHotspotTrigger(hs) {
   if (!hs) return;
   switch (hs.type) {
+    case 'ping': case 'bench': case 'quiz': case 'chess':
+      triggerContextAction(hs.type);
+      break;
     case 'registration':
       openOnboarding();
       break;
@@ -741,6 +749,10 @@ function updateContextActivityButton() {
 
 function triggerContextAction(action) {
   switch (action) {
+    case 'ping': case 'bench': case 'quiz': case 'chess':
+      movement.setInputLocked(true);
+      play(action, markActivityChecked, () => movement.setInputLocked(false));
+      break;
     case 'leave_side_room':
       handleDoorAttempt(getRoom(state.currentRoomId).doorways[0]);
       break;
@@ -776,6 +788,7 @@ function triggerContextAction(action) {
 function openOnboarding() {
   movement.setInputLocked(true);
   openRegistrationModal({
+    startStudio: !state.entered,
     initialProfile: state.localProfile,
     portraits: PORTRAIT_HEADS,
     uniforms: UNIFORMS,
@@ -784,6 +797,8 @@ function openOnboarding() {
     onComplete: (profile, camStream) => {
       movement.setInputLocked(false);
       state.localProfile = { ...profile, registered: true };
+      state.entered = true;
+      el.enterOverlay.classList.add('hidden');
       markActivityChecked('registration_desk');
       if (camStream) {
         stopLocalCamera();
@@ -798,7 +813,8 @@ function openOnboarding() {
       showToast(`Вітаємо, ${profile.name}! Усі кімнати відкрито 🎉`, 'good', 2800);
     },
     onCancel: () => {
-      movement.setInputLocked(false);
+      movement.setInputLocked(!state.entered);
+      if (!state.entered) el.enterOverlay.classList.remove('hidden');
     },
   });
 }
@@ -988,17 +1004,16 @@ function setupUiBindings() {
 
   el.enterBtn?.addEventListener('click', async () => {
     await audioEngine.unlock();
-    state.entered = true;
-    el.enterOverlay.classList.add('hidden');
+    openOnboarding();
     const room = getRoom(state.currentRoomId);
     audioEngine.setRoomAudio(room.audio, room.audioVolume ?? 0.35, 0.8);
     audioEngine.playSfx('unlock');
     updateInteractPrompt();
-    el.stageViewport.focus();
   });
 
   el.quickReenterBtn?.addEventListener('click', async () => {
     await audioEngine.unlock();
+    movement.setInputLocked(false);
     state.entered = true;
     state.localProfile.registered = true;
     el.enterOverlay.classList.add('hidden');
@@ -1139,6 +1154,7 @@ function setupUiBindings() {
   });
 
   document.addEventListener('keydown', (event) => {
+    if (!state.entered || document.querySelector('dialog[open]')) return;
     const tag = event.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     if (document.querySelector('.modal-backdrop') || choreographyQte.isPlaying) return;
@@ -1266,6 +1282,12 @@ window.__FY_DEBUG__ = {
 };
 
 async function bootstrap() {
+  document.addEventListener('click', event => {
+    if (!state.entered && event.target.closest('#app') && !event.target.closest('#enter-overlay')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  },true);
   wireTransportEvents(transport);
   setupUiBindings();
   updateMicButton();
@@ -1282,6 +1304,7 @@ async function bootstrap() {
   state.roomLocks = transport.getRoomLocks();
 
   await enterRoom(state.currentRoomId, null, { skipFade: true });
+  movement.setInputLocked(!state.entered);
   if (typeof ResizeObserver !== 'undefined' && el.stageViewport) {
     const ro = new ResizeObserver(() => updateStageCamera(movement.getState()));
     ro.observe(el.stageViewport);

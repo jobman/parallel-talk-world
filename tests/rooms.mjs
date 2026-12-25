@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { ROOMS, ROOM_ORDER } from '../public/js/config/rooms.js';
 import { MovementController, pointInPoly } from '../public/js/engine/movement.js';
 
-for (const [from, to] of [['street', 'smoking'], ['lobby', 'restroom']]) {
+for (const [from, to] of [['street', 'smoking'], ['lobby', 'restroom'],
+  ['lobby','gym'], ['lobby','library'], ['lobby','physics']]) {
   assert(ROOM_ORDER.includes(to));
   for (const [a, b] of [[from, to], [to, from]]) {
     const room = ROOMS[a];

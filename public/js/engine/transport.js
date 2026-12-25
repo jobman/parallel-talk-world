@@ -7,6 +7,14 @@ const LIVEKIT_ESM_URL =
   'https://cdn.jsdelivr.net/npm/livekit-client@2.9.2/dist/livekit-client.esm.mjs';
 
 const DEFAULT_ROOMS = Object.freeze({
+  restroom: {
+    id: 'restroom', width: 1600, height: 900, defaultLocked: false,
+    safeBounds: { minX: 350, maxX: 1200, minY: 590, maxY: 780 },
+  },
+  smoking: {
+    id: 'smoking', width: 1600, height: 900, defaultLocked: false,
+    safeBounds: { minX: 350, maxX: 1250, minY: 520, maxY: 780 },
+  },
   street: {
     id: 'street',
     width: 1600,

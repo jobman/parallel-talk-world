@@ -22,6 +22,8 @@ const SOUND_RADIUS_KEY = 'fy_audio_radius_v1';
 const SHOW_RING_KEY = 'fy_show_ring_v1';
 
 const ROOM_CONTEXT_ACTIONS = {
+  restroom: { icon: '↩', label: 'У фойє', action: 'leave_side_room' },
+  smoking: { icon: '↩', label: 'На вулицю', action: 'leave_side_room' },
   street: { icon: '📋', label: 'У Фойє', action: 'go_lobby' },
   lobby: { icon: '📝', label: 'Реєстрація', action: 'onboarding' },
   concert_hall: { icon: '🎤', label: 'Сцена', action: 'concert_speech' },
@@ -739,6 +741,9 @@ function updateContextActivityButton() {
 
 function triggerContextAction(action) {
   switch (action) {
+    case 'leave_side_room':
+      handleDoorAttempt(getRoom(state.currentRoomId).doorways[0]);
+      break;
     case 'go_lobby':
       enterRoom('lobby');
       break;

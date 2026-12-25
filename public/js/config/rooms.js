@@ -18,6 +18,8 @@ export const ROOM_ORDER = [
   'classroom_11b',
   'divanchiki',
   'campfire',
+  'restroom',
+  'smoking',
 ];
 
 export const SOUND_RADIUS_PRESETS = [
@@ -54,6 +56,11 @@ export const ROOMS = {
       { x: 654, y: 735, radius: 26 },
     ],
     doorways: [
+      {
+        id: 'street_to_smoking', x: 435, y: 731, radius: 55,
+        targetRoom: 'smoking', targetSpawn: { x: 875, y: 590 },
+        labelUa: 'Курилка', requiresRegistered: true,
+      },
       {
         id: 'to_lobby',
         x: 1480,
@@ -133,6 +140,11 @@ export const ROOMS = {
       { rect: { x: 465, y: 185, w: 320, h: 145 } },
     ],
     doorways: [
+      {
+        id: 'lobby_to_restroom', x: 800, y: 735, radius: 55,
+        targetRoom: 'restroom', targetSpawn: { x: 790, y: 675 },
+        labelUa: 'Туалет', requiresRegistered: true,
+      },
       {
         id: 'lobby_to_street',
         x: 54,
@@ -636,6 +648,57 @@ export const ROOMS = {
       },
     ],
     audioParams: { refDistance: 100, rolloffFactor: 1.9, maxDistance: 250, clusterDamping: 0.36 },
+  },
+
+  restroom: {
+    id: 'restroom', icon: '🚻', titleUa: 'Туалет', shortUa: 'Туалет',
+    stepLabel: '6', roleUa: 'Перерва у фойє', defaultLocked: false,
+    bg: './assets/rooms/restroom.jpg',
+    audio: './assets/audio/chill_lofi_piano.mp3', audioVolume: 0.07,
+    ambientTint: 'rgba(137, 196, 180, 0.08)',
+    spawn: { x: 790, y: 675 },
+    walkablePoly: [
+      { x: 120, y: 605 }, { x: 520, y: 505 }, { x: 1220, y: 505 },
+      { x: 1480, y: 805 }, { x: 115, y: 805 },
+    ],
+    obstacles: [], seats: [], hotspots: [],
+    doorways: [{
+      id: 'restroom_to_lobby', x: 785, y: 475, radius: 60,
+      hitRect: { x: 675, y: 130, w: 280, h: 410 },
+      doormatRect: { x: 680, y: 475, w: 210, h: 65 },
+      targetRoom: 'lobby', targetSpawn: { x: 800, y: 600 },
+      labelUa: 'Фойє', requiresRegistered: true,
+    }],
+    audioParams: { refDistance: 70, rolloffFactor: 2, maxDistance: 190 },
+  },
+
+  smoking: {
+    id: 'smoking', isOutdoor: true, icon: '🚬', titleUa: 'Курилка', shortUa: 'Курилка',
+    stepLabel: '7', roleUa: 'За школою', defaultLocked: false,
+    bg: './assets/rooms/smoking.jpg',
+    audio: './assets/audio/street_busy_mumbling.mp3', audioVolume: 0.14,
+    ambientTint: 'rgba(238, 161, 100, 0.1)',
+    spawn: { x: 875, y: 590 },
+    walkablePoly: [
+      { x: 160, y: 535 }, { x: 615, y: 420 }, { x: 735, y: 365 },
+      { x: 1020, y: 365 }, { x: 1130, y: 435 }, { x: 1420, y: 545 },
+      { x: 1510, y: 815 }, { x: 85, y: 815 },
+    ],
+    obstacles: [], hotspots: [],
+    seats: [
+      { id: 'smoke_w1', x: 385, y: 485, labelUa: 'Лавка', clusterId: 'smoke_w', facing: 'down' },
+      { id: 'smoke_w2', x: 510, y: 460, labelUa: 'Лавка', clusterId: 'smoke_w', facing: 'down' },
+      { id: 'smoke_e1', x: 1320, y: 515, labelUa: 'Лавка', clusterId: 'smoke_e', facing: 'down' },
+      { id: 'smoke_e2', x: 1400, y: 550, labelUa: 'Лавка', clusterId: 'smoke_e', facing: 'down' },
+    ],
+    doorways: [{
+      id: 'smoking_to_street', x: 875, y: 380, radius: 65,
+      hitRect: { x: 720, y: 135, w: 310, h: 300 },
+      doormatRect: { x: 755, y: 365, w: 245, h: 75 },
+      targetRoom: 'street', targetSpawn: { x: 475, y: 590 },
+      labelUa: 'Вулиця', requiresRegistered: true,
+    }],
+    audioParams: { refDistance: 95, rolloffFactor: 1.7, maxDistance: 290 },
   },
 
   campfire: {

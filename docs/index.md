@@ -1,5 +1,7 @@
 # Forever Young
 
+[Читать на русском](index.ru.md)
+
 *Repo & live URL: Parallel Talk World (`https://solomon-deal.org/parallel-talk-world/`)*
 
 A cozy **2.5D virtual reunion web app** for our **15th high school graduation anniversary**, inspired by **Центральноукраїнський науковий ліцей / Кіровоградський обласний НВК** (Teatralna St, 7, Kropyvnytskyi · [school site](https://portal.prolisok.org/gimnaziaiii.html)).

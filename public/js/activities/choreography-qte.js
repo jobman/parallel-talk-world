@@ -148,10 +148,20 @@ export class ChoreographyQteActivity {
     this.privateResult = null;
     this.confettiRaf = 0;
     this.leaderboard = [];
+    this.pendingInvite = null;
+    this.pendingInviteTimer = 0;
+    this.waitingFinish = false;
+    this.activeGroupSessions = new Map();
+    this.syncStartAtEpochMs = 0;
+    this._lastCountdownLabel = '';
     this.onCloseCallback = null;
     this.onActivityChecked = null;
     this.onParticipantsDancingChange = null;
     this.onDanceHit = null;
+    this.onIncomingInvite = null;
+    this.onInviteDismissed = null;
+    this.onToast = null;
+    this.getCurrentRoomId = () => 'choreography';
 
     this._onKeyDown = (event) => this._handleKeyDown(event);
     this._onQteEvent = (event) => this._handleQteEvent(event.detail);
@@ -161,13 +171,53 @@ export class ChoreographyQteActivity {
         this._render();
       }
     };
+
+    this.transport = null;
+    this.setTransport(transport);
+  }
+
+  setTransport(nextTransport) {
+    if (this.transport) {
+      this.transport.removeEventListener('qteEvent', this._onQteEvent);
+      this.transport.removeEventListener('leaderboard', this._onLeaderboard);
+    }
+    this.transport = nextTransport || null;
+    if (this.transport) {
+      this.transport.addEventListener('qteEvent', this._onQteEvent);
+      this.transport.addEventListener('leaderboard', this._onLeaderboard);
+      this.leaderboard = this.transport.getLeaderboard?.() || this.leaderboard;
+    }
+  }
+
+  onParticipantsUpdated() {
+    if (
+      this.backdrop &&
+      !this.isPlaying &&
+      !this.privateResult &&
+      !this.pendingInvite &&
+      (this.activeTab === 'battle' || this.activeTab === 'group')
+    ) {
+      this._render();
+    }
+  }
+
+  _clearPendingInvite(cancelRemote = false) {
+    if (this.pendingInviteTimer) {
+      window.clearTimeout(this.pendingInviteTimer);
+      this.pendingInviteTimer = 0;
+    }
+    if (cancelRemote && this.pendingInvite?.inviteId) {
+      this.transport?.cancelBattleInvite?.(this.pendingInvite.inviteId);
+    }
+    this.pendingInvite = null;
   }
 
   open({ tab = 'group', challengeOpponentId = null, onClose = null } = {}) {
-    this.close();
+    this.close({ keepSession: false });
     this.activeTab = challengeOpponentId ? 'battle' : tab;
     this.onCloseCallback = onClose;
     this.privateResult = null;
+    this.waitingFinish = false;
     this.leaderboard = this.transport?.getLeaderboard?.() || [];
 
     if (this.movement && typeof this.movement.setInputLocked === 'function') {
@@ -181,26 +231,24 @@ export class ChoreographyQteActivity {
     this.backdrop.setAttribute('aria-label', 'Хореографічна зала — Ритм-панель');
 
     document.addEventListener('keydown', this._onKeyDown);
-    if (this.transport) {
-      this.transport.addEventListener('qteEvent', this._onQteEvent);
-      this.transport.addEventListener('leaderboard', this._onLeaderboard);
-    }
 
     this._render();
     modalRoot.appendChild(this.backdrop);
 
     if (challengeOpponentId) {
-      this.startBattle(challengeOpponentId);
+      this.challengeOpponent(challengeOpponentId);
     }
   }
 
-  close() {
+  close({ keepSession = false } = {}) {
     this._stopLoop();
     this._stopConfetti();
     document.removeEventListener('keydown', this._onKeyDown);
-    if (this.transport) {
-      this.transport.removeEventListener('qteEvent', this._onQteEvent);
-      this.transport.removeEventListener('leaderboard', this._onLeaderboard);
+    if (!keepSession) {
+      this._clearPendingInvite(true);
+      if (this.isPlaying && this.session?.sessionId) {
+        this.transport?.leaveQteSession?.(this.session.sessionId);
+      }
     }
     if (this.movement && typeof this.movement.setInputLocked === 'function') {
       this.movement.setInputLocked(false);
@@ -210,7 +258,10 @@ export class ChoreographyQteActivity {
       this.backdrop = null;
     }
     this.isPlaying = false;
-    this.session = null;
+    this.waitingFinish = false;
+    if (!keepSession) {
+      this.session = null;
+    }
     this.privateResult = null;
     if (typeof this.onParticipantsDancingChange === 'function') {
       this.onParticipantsDancingChange(null);
@@ -235,12 +286,91 @@ export class ChoreographyQteActivity {
   }
 
   startGroupSession() {
+    this._clearPendingInvite(true);
     const seed = Math.floor(Math.random() * 900000) + 100000;
     const session = this.transport?.startGroupQte
       ? this.transport.startGroupQte(seed, 'choreography')
-      : { sessionId: `local_${seed}`, mode: 'group', seed, challengers: [this.getLocalId()] };
+      : { sessionId: `local_${seed}`, mode: 'group', seed, challengers: [this.getLocalId()], participants: [this.getLocalId()] };
     this._beginRun(session, 'group', null, 'Група');
     if (typeof this.onActivityChecked === 'function') this.onActivityChecked('qte_barre');
+  }
+
+  joinGroupSession(sessionOrId) {
+    const sessionId = typeof sessionOrId === 'string' ? sessionOrId : sessionOrId?.sessionId;
+    if (!sessionId) return;
+    const joined = this.transport?.joinGroupQte?.(sessionId) || (typeof sessionOrId === 'object' ? sessionOrId : null);
+    if (!joined) {
+      this.activeGroupSessions.delete(sessionId);
+      this.onToast?.('Ця групова сесія вже завершилась.', 'normal', 2200);
+      if (this.backdrop) this._render();
+      return;
+    }
+    this.activeGroupSessions.delete(sessionId);
+    if (!this.backdrop) {
+      this.open({ tab: 'group' });
+    }
+    this._beginRun(joined, 'group', null, 'Група');
+    if (typeof this.onActivityChecked === 'function') this.onActivityChecked('qte_barre');
+  }
+
+  challengeOpponent(opponentId) {
+    this._clearPendingInvite(true);
+    const seed = Math.floor(Math.random() * 900000) + 100000;
+    const opponent = this._getRoomClassmates().find((p) => p.id === opponentId);
+    const targetId = opponent?.id || opponentId;
+
+    if (this.transport?.sendBattleInvite) {
+      const result = this.transport.sendBattleInvite(targetId, seed);
+      if (!result) return;
+      if (result.instant && result.session) {
+        this._beginRun(
+          result.session,
+          'battle',
+          result.session.opponentId || targetId,
+          result.session.opponentName || opponent?.name || 'Суперник'
+        );
+        if (typeof this.onActivityChecked === 'function') this.onActivityChecked('qte_barre');
+        return;
+      }
+      if (result.invite) {
+        this.pendingInvite = result.invite;
+        this.activeTab = 'battle';
+        this.pendingInviteTimer = window.setTimeout(() => {
+          const targetName = this.pendingInvite?.toName || 'суперник';
+          this._clearPendingInvite(true);
+          this.onToast?.(`${targetName} не відповів(ла) на виклик.`, 'normal', 2400);
+          if (this.backdrop) this._render();
+        }, 20000);
+        if (this.backdrop) this._render();
+        return;
+      }
+    }
+
+    this.startBattle(opponentId);
+  }
+
+  acceptBattleInvite(invite) {
+    if (!invite?.inviteId) return;
+    const session = this.transport?.respondBattleInvite?.(invite.inviteId, true);
+    if (!session) {
+      this.onToast?.('Виклик уже неактивний.', 'normal', 2000);
+      return;
+    }
+    this.onInviteDismissed?.(invite.inviteId);
+    const localId = this.getLocalId();
+    const oppId = (session.challengers || []).find((id) => id !== localId) || invite.fromId;
+    const oppName = session.scores?.[oppId]?.name || invite.fromName || 'Суперник';
+    if (!this.backdrop) {
+      this.open({ tab: 'battle' });
+    }
+    this._beginRun(session, 'battle', oppId, oppName);
+    if (typeof this.onActivityChecked === 'function') this.onActivityChecked('qte_barre');
+  }
+
+  declineBattleInvite(inviteId) {
+    if (!inviteId) return;
+    this.transport?.respondBattleInvite?.(inviteId, false);
+    this.onInviteDismissed?.(inviteId);
   }
 
   startBattle(opponentId) {
@@ -254,6 +384,7 @@ export class ChoreographyQteActivity {
           mode: 'battle',
           seed,
           challengers: [this.getLocalId(), targetId],
+          participants: [this.getLocalId(), targetId],
           opponentId: targetId,
           opponentName: opponent?.name || 'Суперник',
         };
@@ -265,9 +396,11 @@ export class ChoreographyQteActivity {
   _beginRun(session, mode, opponentId, opponentName) {
     this._stopLoop();
     this._stopConfetti();
+    this._clearPendingInvite(false);
     this.session = session;
     this.activeTab = mode;
     this.isPlaying = true;
+    this.waitingFinish = false;
     this.privateResult = null;
     this.opponentId = opponentId;
     this.opponentName = opponentName;
@@ -275,7 +408,22 @@ export class ChoreographyQteActivity {
     const built = buildDeterministicNotes(session.seed || Date.now());
     this.notes = built.notes;
     this.totalDurationMs = built.totalDurationMs;
-    this.startPerfMs = performance.now();
+
+    const leadMs = session.startAtEpochMs ? session.startAtEpochMs - Date.now() : 0;
+    this.syncStartAtEpochMs = session.startAtEpochMs || Date.now();
+    this.startPerfMs = performance.now() + leadMs;
+    this._lastCountdownLabel = '';
+
+    // Fast-forward already-passed notes for late group joiners so they hit on the live beat
+    if (leadMs < 0) {
+      const alreadyElapsed = -leadMs;
+      for (const note of this.notes) {
+        if (alreadyElapsed - note.hitTimeMs > MISS_AFTER_MS) {
+          note.state = 'skipped';
+        }
+      }
+    }
+
     this.score = 0;
     this.combo = 0;
     this.maxCombo = 0;
@@ -308,9 +456,98 @@ export class ChoreographyQteActivity {
     if (!event) return;
     const localId = this.getLocalId();
 
-    if (event.type === 'dance_hit' && this.session && event.sessionId === this.session.sessionId) {
-      if (typeof this.onDanceHit === 'function' && event.participantId) {
-        this.onDanceHit(event.participantId, event.move || 'jump');
+    // Live spectator & participant dance animations
+    if (event.type === 'dance_hit') {
+      if (
+        (this.session && event.sessionId === this.session.sessionId) ||
+        (!this.session && this.getCurrentRoomId() === 'choreography')
+      ) {
+        if (typeof this.onDanceHit === 'function' && event.participantId && event.participantId !== localId) {
+          this.onDanceHit(event.participantId, event.move || 'jump');
+        }
+      }
+      return;
+    }
+
+    if (event.type === 'battle_invite') {
+      if (event.invite?.toId === localId) {
+        this.onIncomingInvite?.({ kind: 'battle', invite: event.invite });
+      }
+      return;
+    }
+
+    if (event.type === 'battle_cancel') {
+      if (event.inviteId) {
+        this.onInviteDismissed?.(event.inviteId);
+      }
+      return;
+    }
+
+    if (event.type === 'battle_decline') {
+      if (this.pendingInvite?.inviteId === event.inviteId) {
+        this._clearPendingInvite(false);
+        this.onToast?.(`${event.fromName || 'Однокласник'} відхилив(ла) виклик.`, 'normal', 2400);
+        if (this.backdrop) this._render();
+      }
+      return;
+    }
+
+    if (event.type === 'battle_accept') {
+      const sess = event.session;
+      if (sess?.challengers?.includes(localId)) {
+        this._clearPendingInvite(false);
+        if (event.inviteId) this.onInviteDismissed?.(event.inviteId);
+        // If we are the inviter (we didn't call acceptBattleInvite), start our side now
+        if (!this.isPlaying || this.session?.sessionId !== sess.sessionId) {
+          const oppId = sess.challengers.find((id) => id !== localId);
+          const oppName = sess.scores?.[oppId]?.name || 'Суперник';
+          if (!this.backdrop) this.open({ tab: 'battle' });
+          this._beginRun(sess, 'battle', oppId, oppName);
+          if (typeof this.onActivityChecked === 'function') this.onActivityChecked('qte_barre');
+        }
+      }
+      return;
+    }
+
+    if (event.type === 'session_start' && event.session?.mode === 'group') {
+      if (event.session.hostId !== localId) {
+        this.activeGroupSessions.set(event.session.sessionId, event.session);
+        if (this.getCurrentRoomId() === 'choreography' && !this.isPlaying) {
+          this.onIncomingInvite?.({ kind: 'group', session: event.session });
+        }
+        if (this.backdrop && !this.isPlaying && this.activeTab === 'group') {
+          this._render();
+        }
+      }
+      return;
+    }
+
+    if (event.type === 'session_join') {
+      if (this.session && event.sessionId === this.session.sessionId && event.session) {
+        this.session = event.session;
+        if (typeof this.onParticipantsDancingChange === 'function') {
+          this.onParticipantsDancingChange({
+            mode: this.session.mode,
+            dancerIds: this.session.participants || [localId],
+            opponentId: this.opponentId || null,
+          });
+        }
+        this._updateHudCounters();
+      } else if (event.session && this.activeGroupSessions.has(event.sessionId)) {
+        this.activeGroupSessions.set(event.sessionId, event.session);
+        if (this.backdrop && !this.isPlaying && this.activeTab === 'group') this._render();
+      }
+      return;
+    }
+
+    if (event.type === 'session_leave' && this.session && event.sessionId === this.session.sessionId) {
+      if (event.participantId && event.participantId !== localId) {
+        const leaverName = this.session.scores?.[event.participantId]?.name || this.opponentName || 'Однокласник';
+        this.onToast?.(
+          `${leaverName} залишив(ла) ${this.session.mode === 'battle' ? 'батл' : 'танець'}.`,
+          'normal',
+          2400
+        );
       }
       return;
     }
@@ -326,7 +563,7 @@ export class ChoreographyQteActivity {
         let topScore = 0;
         for (const [id, entry] of Object.entries(event.scores)) {
           if (id === localId) continue;
-          if ((entry.score || 0) > topScore) {
+          if ((entry.score || 0) >= topScore) {
             topScore = entry.score || 0;
             topName = entry.name || 'Однокласник';
           }
@@ -338,10 +575,18 @@ export class ChoreographyQteActivity {
       return;
     }
 
+    if (event.type === 'session_end') {
+      this.activeGroupSessions.delete(event.sessionId);
+      if (this.backdrop && !this.isPlaying && this.activeTab === 'group') {
+        this._render();
+      }
+    }
+
     if (event.type === 'session_end' && this.session && event.sessionId === this.session.sessionId) {
       if (Array.isArray(event.leaderboard)) {
         this.leaderboard = event.leaderboard;
       }
+      this.waitingFinish = false;
 
       // CRITICAL: Private Win/Lose overlay ONLY for the two challengers in a 1v1 battle.
       const challengers = Array.isArray(event.challengers) ? event.challengers : [];
@@ -398,6 +643,26 @@ export class ChoreographyQteActivity {
     if (!this.isPlaying || !this.backdrop) return;
     const elapsed = performance.now() - this.startPerfMs;
 
+    // Synchronized countdown before notes start dropping
+    if (elapsed < 0) {
+      const label = String(Math.max(1, Math.min(3, Math.ceil(-elapsed / 400))));
+      if (label !== this._lastCountdownLabel) {
+        this._lastCountdownLabel = label;
+        this._showJudgment(label, 'good');
+      }
+      this._updateHudCounters();
+      this.rafId = requestAnimationFrame(() => this._tick());
+      return;
+    } else if (this._lastCountdownLabel && this._lastCountdownLabel !== 'GO') {
+      this._lastCountdownLabel = 'GO';
+      this._showJudgment('ПОЇХАЛИ!', 'perfect');
+    }
+
+    if (this.waitingFinish) {
+      this._updateHudCounters();
+      return;
+    }
+
     // Determine current wave
     let activeWaveIdx = 0;
     for (const note of this.notes) {
@@ -441,6 +706,7 @@ export class ChoreographyQteActivity {
           (n) =>
             n.laneIdx === laneIdx &&
             n.state !== 'hit' &&
+            n.state !== 'skipped' &&
             elapsed >= n.hitTimeMs - n.travelMs - 100 &&
             elapsed <= n.hitTimeMs + 340
         );
@@ -488,11 +754,16 @@ export class ChoreographyQteActivity {
     }
 
     if (elapsed >= this.totalDurationMs) {
-      this.isPlaying = false;
+      this.waitingFinish = true;
       this._stopLoop();
       if (this.session && this.transport?.reportQteScore) {
-        this.transport.reportQteScore(this.session.sessionId, this.score, this.combo, true, this.maxCombo);
+        const res = this.transport.reportQteScore(this.session.sessionId, this.score, this.combo, true, this.maxCombo);
+        if (!res && this.isPlaying) {
+          this._showJudgment('Фініш! Чекаємо результат суперника…', 'good');
+        }
       } else {
+        this.isPlaying = false;
+        this.waitingFinish = false;
         this.activeTab = 'leaderboard';
         this._render();
       }
@@ -566,7 +837,11 @@ export class ChoreographyQteActivity {
           ArrowDown: 'down',
           ArrowRight: 'right',
         };
-        this.onDanceHit(this.getLocalId(), moveMap[laneKey] || 'jump');
+        const move = moveMap[laneKey] || 'jump';
+        this.onDanceHit(this.getLocalId(), move);
+        if (this.session?.sessionId) {
+          this.transport?.sendQteDanceHit?.(this.session.sessionId, move);
+        }
       }
       if (this.audioEngine && typeof this.audioEngine.playSfx === 'function') {
         this.audioEngine.playSfx('hit');
@@ -709,7 +984,7 @@ export class ChoreographyQteActivity {
 
           <div class="duel-center">
             <div id="qte-wave-badge" class="wave-badge">${escapeHtml(waveName)}</div>
-            <div class="duel-vs">${isBattle ? '⚔️ БАТЛ 1×1 • 128 BPM' : '🎶 ГРУПОВА СЕСІЯ • 128 BPM'}</div>
+            <div class="duel-vs">${isBattle ? '⚔️ БАТЛ 1×1 • 128 BPM' : `🎶 ГРУПА (${(this.session?.participants || [this.getLocalId()]).length}) • 128 BPM`}</div>
           </div>
 
           <div class="duel-side is-right">
@@ -746,40 +1021,58 @@ export class ChoreographyQteActivity {
 
   _renderIdleTab() {
     if (this.activeTab === 'group') {
+      const activeGroup = Array.from(this.activeGroupSessions.values()).find((s) => s && !s.ended);
       return `
-        <div class="paper-card" style="padding:18px;text-align:center">
-          <div style="font-size:42px;margin-bottom:6px">🩰</div>
-          <h3 style="font-family:var(--font-serif);font-size:22px;margin:0 0 6px">Групова ритм-сесія біля станка</h3>
-          <p style="max-width:520px;margin:0 auto 14px;color:var(--ink-muted)">
+        <div class="paper-card" style="padding:16px;text-align:center">
+          <div style="font-size:38px;margin-bottom:6px">🩰</div>
+          <h3 style="font-family:var(--font-serif);font-size:20px;margin:0 0 6px">Групова ритм-сесія біля станка</h3>
+          <p style="max-width:520px;margin:0 auto 12px;color:var(--ink-muted);font-size:13px">
             Танцюйте разом з однокласниками на спільному ритмі <strong>128 BPM</strong>!
             Ловіть ноти клавішами <strong>WASD</strong>, стрілками або <strong>Пробілом</strong> (можна натискати кнопки на екрані).
-            Ваш просторовий голос продовжує працювати під час гри!
           </p>
+          ${activeGroup ? `
+            <button type="button" class="btn btn-amber btn-lg" style="margin-bottom:8px;width:100%" data-join-group="${escapeHtml(activeGroup.sessionId)}">
+              🩰 Триває груповий танець (${(activeGroup.participants || []).length}) — Приєднатися!
+            </button>
+          ` : ''}
           <button type="button" class="btn btn-primary btn-lg" data-action="start-group">
-            ▶ Почати групову сесію
+            ▶ Почати ${activeGroup ? 'нову ' : ''}групову сесію
           </button>
         </div>
       `;
     }
 
     if (this.activeTab === 'battle') {
+      if (this.pendingInvite) {
+        return `
+          <div class="paper-card" style="padding:18px;text-align:center">
+            <div style="font-size:36px;margin-bottom:6px">⚔️</div>
+            <h3 style="font-family:var(--font-serif);font-size:19px;margin:0 0 6px">Виклик надіслано</h3>
+            <p style="margin:0 0 12px;color:var(--ink-muted);font-size:13.5px">
+              Чекаємо відповідь від <strong>${escapeHtml(this.pendingInvite.toName)}</strong>…
+            </p>
+            <button type="button" class="btn btn-soft btn-sm" data-action="cancel-invite">Скасувати</button>
+          </div>
+        `;
+      }
       const classmates = this._getRoomClassmates();
       return `
         <div>
-          <p style="margin:0 0 8px;color:var(--ink-muted);font-size:13.5px">
+          <p style="margin:0 0 8px;color:var(--ink-muted);font-size:13px">
             Оберіть однокласника у <strong>«Хореографічній залі»</strong> для дуелі 1×1!
-            Обидва суперники отримують <strong>абсолютно однакову послідовність</strong> у 4 хвилі, що прискорюються.
-            Фінальна анімація перемоги або поразки показується <strong>приватно лише вам двом</strong>.
+            Обидва отримують однакову послідовність у 4 хвилі; фінал показується <strong>приватно лише вам двом</strong>.
           </p>
           ${classmates.length === 0
-            ? `<div class="callout-card"><span>🩰</span><div><strong>Поки тут тихо</strong><p>Зачекайте, поки хтось із класу зайде у хореографічну залу, або запустіть групову сесію.</p></div></div>`
+            ? `<div class="callout-card"><span>🩰</span><div><strong>Поки тут тихо</strong><p>Відкрийте другу вкладку або запросіть однокласника у «Танцзал» для живого батлу 1×1.</p></div></div>`
             : `
               <div class="qte-opponents-grid">
                 ${classmates.map((p) => `
                   <div class="opponent-card">
                     ${this._renderAvatarThumb(p)}
                     <strong style="font-family:var(--font-serif);font-size:16px">${escapeHtml(p.name)}</strong>
-                    <span style="font-size:12px;color:var(--ink-muted)">${escapeHtml(p.city || '11-Б')}</span>
+                    <span style="font-size:11px;color:${p.isBot ? 'var(--ink-muted)' : '#2f7a4d'};font-weight:700">
+                      ${p.isBot ? '🤖 Бот' : '🟢 Онлайн'} · ${escapeHtml(p.city || '11-Б')}
+                    </span>
                     <button type="button" class="btn btn-amber btn-sm btn-block" data-challenge-id="${escapeHtml(p.id)}">
                       ⚔️ Викликати на батл
                     </button>
@@ -918,7 +1211,11 @@ export class ChoreographyQteActivity {
     });
 
     this.backdrop.querySelector('[data-action="stop-run"]')?.addEventListener('click', () => {
+      if (this.isPlaying && this.session?.sessionId) {
+        this.transport?.leaveQteSession?.(this.session.sessionId);
+      }
       this.isPlaying = false;
+      this.waitingFinish = false;
       this._stopLoop();
       if (typeof this.onParticipantsDancingChange === 'function') {
         this.onParticipantsDancingChange(null);
@@ -926,8 +1223,16 @@ export class ChoreographyQteActivity {
       this._render();
     });
 
+    this.backdrop.querySelector('[data-action="cancel-invite"]')?.addEventListener('click', () => {
+      this._clearPendingInvite(true);
+      this._render();
+    });
+
     this.backdrop.querySelectorAll('[data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (this.pendingInvite && btn.dataset.tab !== 'battle') {
+          this._clearPendingInvite(true);
+        }
         this.activeTab = btn.dataset.tab;
         this._render();
       });
@@ -937,9 +1242,13 @@ export class ChoreographyQteActivity {
       this.startGroupSession();
     });
 
+    this.backdrop.querySelector('[data-join-group]')?.addEventListener('click', (e) => {
+      this.joinGroupSession(e.currentTarget.dataset.joinGroup);
+    });
+
     this.backdrop.querySelectorAll('[data-challenge-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        this.startBattle(btn.dataset.challengeId);
+        this.challengeOpponent(btn.dataset.challengeId);
       });
     });
 
@@ -954,7 +1263,7 @@ export class ChoreographyQteActivity {
       const oppId = this.privateResult?.oppId || this.opponentId;
       this.privateResult = null;
       this._stopConfetti();
-      if (oppId) this.startBattle(oppId);
+      if (oppId) this.challengeOpponent(oppId);
     });
 
     this.backdrop.querySelector('[data-action="dismiss-result"]')?.addEventListener('click', () => {

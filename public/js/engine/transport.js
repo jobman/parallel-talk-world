@@ -19,6 +19,14 @@ const DEFAULT_ROOMS = Object.freeze({
     id: 'smoking', width: 1600, height: 900, defaultLocked: false,
     safeBounds: { minX: 350, maxX: 1250, minY: 520, maxY: 780 },
   },
+  corridor: {
+    id: 'corridor', width: 1600, height: 900, defaultLocked: false,
+    safeBounds: { minX: 240, maxX: 1360, minY: 360, maxY: 760 },
+  },
+  canteen: {
+    id: 'canteen', width: 1600, height: 900, defaultLocked: false,
+    safeBounds: { minX: 240, maxX: 1360, minY: 360, maxY: 760 },
+  },
   street: {
     id: 'street',
     width: 1600,
@@ -384,15 +392,62 @@ function createId(prefix) {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
+function getTabPeerId() {
+  const key = 'fy_tab_peer_id_v1';
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      let existing = window.sessionStorage.getItem(key);
+      if (existing && existing.trim()) return existing.trim();
+      const generated = createId('peer');
+      window.sessionStorage.setItem(key, generated);
+      return generated;
+    }
+  } catch (_) {
+    // Fallback when sessionStorage is unavailable (privacy mode, etc.)
+  }
+  return createId('peer');
+}
+
 function cloneParticipant(p) {
-  return { ...p };
+  if (!p) return p;
+  const { _lastSeen, ...rest } = p;
+  return { ...rest };
+}
+
+function cloneScoresMap(scores) {
+  const out = {};
+  for (const [id, entry] of Object.entries(scores || {})) {
+    out[id] = { ...entry };
+  }
+  return out;
+}
+
+function mergeSessionScores(session, incomingScores) {
+  if (!session || !incomingScores) return;
+  if (!session.scores) session.scores = {};
+  for (const [id, entry] of Object.entries(incomingScores)) {
+    if (!entry) continue;
+    const prev = session.scores[id];
+    if (!prev) {
+      session.scores[id] = { ...entry };
+    } else {
+      session.scores[id] = {
+        ...prev,
+        ...entry,
+        score: Math.max(Number(prev.score) || 0, Number(entry.score) || 0),
+        maxCombo: Math.max(Number(prev.maxCombo) || 0, Number(entry.maxCombo) || 0),
+        finished: Boolean(prev.finished || entry.finished),
+        left: Boolean(prev.left || entry.left),
+      };
+    }
+  }
 }
 
 export class SimulatedCrowdTransport extends EventTarget {
   constructor(roomsConfig = null) {
     super();
     this.rooms = normalizeRoomsMap(roomsConfig);
-    this.localId = 'local_player';
+    this.localId = getTabPeerId();
     this.connected = false;
 
     this.localParticipant = {
@@ -416,10 +471,12 @@ export class SimulatedCrowdTransport extends EventTarget {
       isSpeaking: false,
       micMuted: false,
       camOn: false,
-      voiceSeed: 'local',
+      voiceSeed: this.localId,
       seatedId: null,
       clusterId: null,
       moving: false,
+      dancing: false,
+      danceMove: null,
     };
 
     this.roomLocks = pickInitialRoomLocks(this.rooms);
@@ -435,14 +492,342 @@ export class SimulatedCrowdTransport extends EventTarget {
     this.leaderboard = loadLeaderboard();
 
     this.bots = [];
+    this.remotePeers = new Map();
+    this._channel = null;
     this._botBrains = new Map();
     this._tickTimer = null;
     this._qteSessions = new Map();
     this._qteTimers = new Map();
+    this._qteInvites = new Map();
+    this._qteEndTimers = new Map();
     this._qteDanceSlots = new Map();
     this._lastEmitAt = 0;
+    this._lastPosBroadcastAt = 0;
+    this._lastHeartbeatAt = 0;
+
+    this._onPageHide = () => {
+      this._postChannel('leave', { participantId: this.localId });
+    };
 
     this._initBots();
+  }
+
+  _postChannel(type, payload = null) {
+    if (!this._channel) return;
+    try {
+      this._channel.postMessage({ type, from: this.localId, payload });
+    } catch (_) {
+      // Ignore closed/transient channel errors.
+    }
+  }
+
+  _handleChannelMessage(msg) {
+    if (!msg || !msg.type || msg.from === this.localId) return;
+    const now = Date.now();
+    switch (msg.type) {
+      case 'hello': {
+        if (msg.payload) {
+          this.remotePeers.set(msg.from, {
+            ...msg.payload,
+            id: msg.from,
+            isBot: false,
+            _lastSeen: now,
+          });
+          this._emit('participants', this.getParticipants());
+        }
+        this._postChannel('pos', cloneParticipant(this.localParticipant));
+        break;
+      }
+      case 'pos': {
+        if (msg.payload) {
+          const prev = this.remotePeers.get(msg.from) || {};
+          this.remotePeers.set(msg.from, {
+            ...prev,
+            ...msg.payload,
+            id: msg.from,
+            isBot: false,
+            _lastSeen: now,
+          });
+          this._emit('participants', this.getParticipants());
+        }
+        break;
+      }
+      case 'leave': {
+        if (this.remotePeers.delete(msg.from)) {
+          this._emit('peerLeft', { participantId: msg.from });
+          this._emit('participants', this.getParticipants());
+          this._maybeFinalizePeerSessions(msg.from);
+        }
+        break;
+      }
+      case 'emoji': {
+        if (msg.payload) {
+          this._emit('emoji', msg.payload);
+        }
+        break;
+      }
+      case 'qte': {
+        if (msg.payload) {
+          this._handleIncomingQtePacket(msg.payload, msg.from);
+        }
+        break;
+      }
+      case 'ping': {
+        if (msg.payload) {
+          this._emit('pingEvent', { ...msg.payload, fromId: msg.from });
+        }
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  _maybeFinalizePeerSessions(peerId) {
+    for (const session of this._qteSessions.values()) {
+      if (session.ended) continue;
+      if (!Array.isArray(session.participants) || !session.participants.includes(peerId)) continue;
+      if (!session.scores[peerId]) {
+        session.scores[peerId] = { id: peerId, name: peerId, score: 0, combo: 0, maxCombo: 0, finished: true, left: true };
+      } else {
+        session.scores[peerId].finished = true;
+        session.scores[peerId].left = true;
+      }
+      this._checkFinalizeQteSession(session);
+    }
+  }
+
+  _isHumanParticipantActive(id) {
+    if (id === this.localId) return true;
+    return this.remotePeers.has(id);
+  }
+
+  _clearQteEndTimer(sessionId) {
+    const timer = this._qteEndTimers.get(sessionId);
+    if (timer) {
+      window.clearTimeout(timer);
+      this._qteEndTimers.delete(sessionId);
+    }
+  }
+
+  _checkFinalizeQteSession(session) {
+    if (!session || session.ended) return;
+    const activeHumans = (session.participants || []).filter((id) => this._isHumanParticipantActive(id));
+    if (activeHumans.length === 0) return;
+
+    const allDone = activeHumans.every((id) => Boolean(session.scores?.[id]?.finished));
+    const anyDone = activeHumans.some((id) => Boolean(session.scores?.[id]?.finished));
+
+    if (allDone) {
+      this._finalizeQteSession(session, true);
+    } else if (anyDone && !this._qteEndTimers.has(session.sessionId)) {
+      const graceTimer = window.setTimeout(() => {
+        this._qteEndTimers.delete(session.sessionId);
+        if (!session.ended) this._finalizeQteSession(session, true);
+      }, 3500);
+      this._qteEndTimers.set(session.sessionId, graceTimer);
+    }
+  }
+
+  _finalizeQteSession(session, broadcast = true) {
+    if (!session || session.ended) return null;
+    session.ended = true;
+    this._clearQteEndTimer(session.sessionId);
+
+    const timer = this._qteTimers.get(session.sessionId);
+    if (timer) {
+      window.clearInterval(timer);
+      this._qteTimers.delete(session.sessionId);
+    }
+
+    const now = Date.now();
+    let winnerId = this.localId;
+    let bestScore = -1;
+    let bestCombo = -1;
+
+    for (const participantId of session.participants || Object.keys(session.scores || {})) {
+      const entry = session.scores[participantId];
+      if (!entry) continue;
+      if (participantId !== this.localId) {
+        const peer = this.remotePeers.get(participantId) || this.bots.find((b) => b.id === participantId);
+        if (entry.score > 0 || peer?.isBot) {
+          this.leaderboard = mergeLeaderboardEntry(this.leaderboard, {
+            id: participantId,
+            name: peer?.name || entry.name,
+            city: peer?.city || '',
+            score: entry.score,
+            maxCombo: entry.maxCombo || 0,
+            mode: session.mode,
+            updatedAt: now,
+          });
+        }
+      }
+      if (
+        entry.score > bestScore ||
+        (entry.score === bestScore && (entry.maxCombo || 0) > bestCombo) ||
+        (entry.score === bestScore &&
+          (entry.maxCombo || 0) === bestCombo &&
+          participantId === this.localId)
+      ) {
+        bestScore = entry.score;
+        bestCombo = entry.maxCombo || 0;
+        winnerId = participantId;
+      }
+    }
+
+    saveLeaderboard(this.leaderboard);
+    const leaderboardSnapshot = this.getLeaderboard();
+
+    const endPayload = {
+      type: 'session_end',
+      sessionId: session.sessionId,
+      winnerId,
+      scores: this._cloneScores(session.scores),
+      challengers: [...(session.challengers || session.participants || [])],
+      mode: session.mode,
+      leaderboard: leaderboardSnapshot,
+    };
+    if (broadcast) {
+      this._postChannel('qte', endPayload);
+    }
+    this._emit('qteEvent', endPayload);
+    this._emit('leaderboard', leaderboardSnapshot);
+    return endPayload;
+  }
+
+  _handleIncomingQtePacket(payload, senderId) {
+    if (!payload || !payload.type) return;
+    switch (payload.type) {
+      case 'session_start': {
+        if (payload.session?.sessionId) {
+          this._qteSessions.set(payload.session.sessionId, payload.session);
+          this._emit('qteEvent', payload);
+        }
+        break;
+      }
+      case 'session_join': {
+        const session = this._qteSessions.get(payload.sessionId);
+        const participant = payload.participant;
+        if (session && participant?.id) {
+          if (!session.participants.includes(participant.id)) {
+            session.participants = [...session.participants, participant.id];
+          }
+          if (!session.challengers.includes(participant.id)) {
+            session.challengers = [...session.challengers, participant.id];
+          }
+          if (!session.scores[participant.id]) {
+            session.scores[participant.id] = {
+              id: participant.id,
+              name: participant.name || 'Учасник',
+              score: 0,
+              combo: 0,
+              maxCombo: 0,
+              finished: false,
+            };
+          }
+          this._emit('qteEvent', {
+            type: 'session_join',
+            sessionId: payload.sessionId,
+            session,
+            participantId: participant.id,
+          });
+        }
+        break;
+      }
+      case 'battle_invite': {
+        const invite = payload.invite;
+        if (invite?.inviteId && invite.toId === this.localId) {
+          this._qteInvites.set(invite.inviteId, invite);
+          this._emit('qteEvent', payload);
+        }
+        break;
+      }
+      case 'battle_cancel': {
+        if (payload.inviteId) {
+          this._qteInvites.delete(payload.inviteId);
+          this._emit('qteEvent', payload);
+        }
+        break;
+      }
+      case 'battle_decline': {
+        if (payload.inviteId) {
+          this._qteInvites.delete(payload.inviteId);
+          this._emit('qteEvent', payload);
+        }
+        break;
+      }
+      case 'battle_accept': {
+        if (payload.session?.sessionId) {
+          this._qteSessions.set(payload.session.sessionId, payload.session);
+          if (payload.inviteId) this._qteInvites.delete(payload.inviteId);
+          this._emit('qteEvent', payload);
+        }
+        break;
+      }
+      case 'dance_hit': {
+        this._emit('qteEvent', payload);
+        break;
+      }
+      case 'score_update': {
+        const session = this._qteSessions.get(payload.sessionId);
+        if (session) {
+          mergeSessionScores(session, payload.scores);
+          this._emit('qteEvent', { ...payload, scores: this._cloneScores(session.scores) });
+          const anyFinished = Object.values(payload.scores || {}).some((e) => e?.finished);
+          if (anyFinished) {
+            this._checkFinalizeQteSession(session);
+          }
+        } else {
+          this._emit('qteEvent', payload);
+        }
+        break;
+      }
+      case 'session_leave': {
+        const session = this._qteSessions.get(payload.sessionId);
+        const leaverId = payload.participantId || senderId;
+        if (session && leaverId) {
+          const prev = session.scores[leaverId] || { id: leaverId, name: leaverId, score: 0, combo: 0, maxCombo: 0 };
+          session.scores[leaverId] = {
+            ...prev,
+            score: Math.max(prev.score || 0, Number(payload.score) || 0),
+            maxCombo: Math.max(prev.maxCombo || 0, Number(payload.maxCombo) || 0),
+            finished: true,
+            left: true,
+          };
+          this._emit('qteEvent', payload);
+          if (session.mode === 'battle') {
+            this._finalizeQteSession(session, true);
+          } else {
+            this._checkFinalizeQteSession(session);
+          }
+        }
+        break;
+      }
+      case 'session_end': {
+        const session = this._qteSessions.get(payload.sessionId);
+        if (session && !session.ended) {
+          session.ended = true;
+          this._clearQteEndTimer(session.sessionId);
+          const timer = this._qteTimers.get(session.sessionId);
+          if (timer) {
+            window.clearInterval(timer);
+            this._qteTimers.delete(session.sessionId);
+          }
+          mergeSessionScores(session, payload.scores);
+          if (Array.isArray(payload.leaderboard)) {
+            this.leaderboard = payload.leaderboard;
+            saveLeaderboard(this.leaderboard);
+            this._emit('leaderboard', this.getLeaderboard());
+          }
+          this._emit('qteEvent', { ...payload, scores: this._cloneScores(session.scores) });
+        } else if (!session) {
+          this._emit('qteEvent', payload);
+        }
+        break;
+      }
+      default:
+        break;
+    }
   }
 
   setQteDancers(botIds = [], slotsMap = null) {
@@ -548,11 +933,27 @@ export class SimulatedCrowdTransport extends EventTarget {
     this.updateLocalState(profile);
     this.connected = true;
 
+    if (!this._channel && typeof BroadcastChannel !== 'undefined') {
+      try {
+        this._channel = new BroadcastChannel('fy_reunion_sync_v1');
+        this._channel.onmessage = (event) => this._handleChannelMessage(event.data);
+      } catch (_) {
+        this._channel = null;
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pagehide', this._onPageHide);
+      window.addEventListener('beforeunload', this._onPageHide);
+    }
+
     if (!this._tickTimer) {
       this._lastEmitAt = 0;
+      this._lastHeartbeatAt = Date.now();
       this._tickTimer = window.setInterval(() => this._tick(), 50); // ~20 Hz AI interpolation
     }
 
+    this._postChannel('hello', cloneParticipant(this.localParticipant));
     this._emit('roomLocks', this.getRoomLocks());
     this._emit('videoState', this.getVideoState());
     this._emit('stageBroadcast', this.getStageBroadcast());
@@ -563,6 +964,15 @@ export class SimulatedCrowdTransport extends EventTarget {
 
   disconnect() {
     this.connected = false;
+    this._postChannel('leave', { participantId: this.localId });
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pagehide', this._onPageHide);
+      window.removeEventListener('beforeunload', this._onPageHide);
+    }
+    if (this._channel) {
+      try { this._channel.close(); } catch (_) {}
+      this._channel = null;
+    }
     if (this._tickTimer != null) {
       window.clearInterval(this._tickTimer);
       this._tickTimer = null;
@@ -571,19 +981,38 @@ export class SimulatedCrowdTransport extends EventTarget {
       window.clearInterval(timer);
     }
     this._qteTimers.clear();
+    for (const timer of this._qteEndTimers.values()) {
+      window.clearTimeout(timer);
+    }
+    this._qteEndTimers.clear();
+    this.remotePeers.clear();
   }
 
   updateLocalState(state = {}) {
     if (!state || typeof state !== 'object') return;
     const prevId = this.localParticipant.id;
+    const prevRoom = this.localParticipant.roomId;
+    const prevReg = this.localParticipant.registered;
+    const prevDancing = this.localParticipant.dancing;
     this.localParticipant = {
       ...this.localParticipant,
       ...state,
       id: state.id || prevId,
+      dancing: state.dancing !== undefined ? Boolean(state.dancing) : Boolean(this.localParticipant.dancing),
+      danceMove: state.danceMove !== undefined ? state.danceMove : this.localParticipant.danceMove,
       isBot: false,
     };
     this.localId = this.localParticipant.id;
     if (this.connected) {
+      const now = Date.now();
+      const urgent =
+        prevRoom !== this.localParticipant.roomId ||
+        prevReg !== this.localParticipant.registered ||
+        prevDancing !== this.localParticipant.dancing;
+      if (urgent || now - this._lastPosBroadcastAt >= 50) {
+        this._lastPosBroadcastAt = now;
+        this._postChannel('pos', cloneParticipant(this.localParticipant));
+      }
       this._emit('participants', this.getParticipants());
     }
   }
@@ -599,7 +1028,13 @@ export class SimulatedCrowdTransport extends EventTarget {
       y: this.localParticipant.y,
       timestamp: Date.now(),
     };
+    this._postChannel('emoji', payload);
     this._emit('emoji', payload);
+  }
+
+  sendPingEvent(payload) {
+    if (!payload || typeof payload !== 'object') return;
+    this._postChannel('ping', payload);
   }
 
   setRoomLock(roomId, locked) {
@@ -776,6 +1211,20 @@ export class SimulatedCrowdTransport extends EventTarget {
       }
     }
 
+    if (now - this._lastHeartbeatAt >= 2000) {
+      this._lastHeartbeatAt = now;
+      this._postChannel('pos', cloneParticipant(this.localParticipant));
+    }
+
+    for (const [id, peer] of this.remotePeers.entries()) {
+      if (now - (peer._lastSeen || 0) > 6500) {
+        this.remotePeers.delete(id);
+        this._emit('peerLeft', { participantId: id });
+        this._maybeFinalizePeerSessions(id);
+        changed = true;
+      }
+    }
+
     if (changed || now - this._lastEmitAt >= 200) {
       this._lastEmitAt = now;
       this._emit('participants', this.getParticipants());
@@ -786,11 +1235,15 @@ export class SimulatedCrowdTransport extends EventTarget {
     const roomBotIds = this.bots
       .filter((b) => b.roomId === roomId)
       .map((b) => b.id);
+    const invitedHumanIds = Array.from(this.remotePeers.values())
+      .filter((p) => p.roomId === roomId)
+      .map((p) => p.id);
     const participants = [this.localId, ...roomBotIds];
     const waves = buildWaves(seed, 'group');
     const sessionId = createId('qte_group');
     const startedAt = Date.now();
-    const durationMs = 28000;
+    const startAtEpochMs = startedAt + 1200;
+    const durationMs = 36000;
 
     const scores = {};
     for (const id of participants) {
@@ -812,8 +1265,11 @@ export class SimulatedCrowdTransport extends EventTarget {
       mode: 'group',
       seed,
       roomId,
+      hostId: this.localId,
       participants,
       challengers: participants,
+      invitedHumanIds,
+      startAtEpochMs,
       startedAt,
       durationMs,
       waveCount: waves.length,
@@ -823,9 +1279,170 @@ export class SimulatedCrowdTransport extends EventTarget {
     };
 
     this._qteSessions.set(sessionId, session);
-    this._emit('qteEvent', { type: 'session_start', session });
-    this._startSimulatedQteBots(session, roomBotIds);
+    const payload = { type: 'session_start', session };
+    this._postChannel('qte', payload);
+    this._emit('qteEvent', payload);
+    if (roomBotIds.length > 0) {
+      this._startSimulatedQteBots(session, roomBotIds);
+    }
     return session;
+  }
+
+  joinGroupQte(sessionId) {
+    const session = this._qteSessions.get(sessionId);
+    if (!session || session.ended) return null;
+    if (!session.participants.includes(this.localId)) {
+      session.participants = [...session.participants, this.localId];
+    }
+    if (!session.challengers.includes(this.localId)) {
+      session.challengers = [...session.challengers, this.localId];
+    }
+    if (!session.scores[this.localId]) {
+      session.scores[this.localId] = {
+        id: this.localId,
+        name: this.localParticipant.name || 'Гість',
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        finished: false,
+      };
+    }
+    const joinPacket = {
+      type: 'session_join',
+      sessionId,
+      participant: {
+        id: this.localId,
+        name: this.localParticipant.name || 'Гість',
+        city: this.localParticipant.city || '',
+      },
+    };
+    this._postChannel('qte', joinPacket);
+    this._emit('qteEvent', { type: 'session_join', sessionId, session, participantId: this.localId });
+    return session;
+  }
+
+  sendBattleInvite(opponentId, seed = Math.floor(Math.random() * 900000) + 100000) {
+    const humanOpponent = this.remotePeers.get(opponentId);
+    const botOpponent = !humanOpponent ? this.bots.find((b) => b.id === opponentId) : null;
+
+    if (botOpponent) {
+      const session = this.startBattleQte(botOpponent.id, seed);
+      return { instant: true, session };
+    }
+
+    const opponent = humanOpponent;
+    const invite = {
+      inviteId: createId('qte_inv'),
+      fromId: this.localId,
+      fromName: this.localParticipant.name || 'Гість',
+      toId: opponentId,
+      toName: opponent?.name || 'Суперник',
+      roomId: 'choreography',
+      seed,
+      createdAt: Date.now(),
+    };
+    this._qteInvites.set(invite.inviteId, invite);
+    this._postChannel('qte', { type: 'battle_invite', invite });
+    return { instant: false, invite };
+  }
+
+  cancelBattleInvite(inviteId) {
+    if (!inviteId) return;
+    this._qteInvites.delete(inviteId);
+    this._postChannel('qte', { type: 'battle_cancel', inviteId, fromId: this.localId });
+  }
+
+  respondBattleInvite(inviteId, accept) {
+    const invite = this._qteInvites.get(inviteId);
+    this._qteInvites.delete(inviteId);
+    if (!accept) {
+      this._postChannel('qte', {
+        type: 'battle_decline',
+        inviteId,
+        fromId: this.localId,
+        fromName: this.localParticipant.name || 'Гість',
+        toId: invite?.fromId || null,
+      });
+      return null;
+    }
+    if (!invite) return null;
+
+    const sessionId = `qte_battle_${inviteId}`;
+    const startedAt = Date.now();
+    const startAtEpochMs = startedAt + 1200;
+    const durationMs = 36000;
+    const waves = buildWaves(invite.seed, 'battle');
+    const challengers = [invite.fromId, this.localId];
+    const scores = {
+      [invite.fromId]: {
+        id: invite.fromId,
+        name: invite.fromName || 'Суперник',
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        finished: false,
+      },
+      [this.localId]: {
+        id: this.localId,
+        name: this.localParticipant.name || 'Гість',
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        finished: false,
+      },
+    };
+    const session = {
+      sessionId,
+      mode: 'battle',
+      seed: invite.seed,
+      roomId: 'choreography',
+      hostId: invite.fromId,
+      participants: challengers,
+      challengers,
+      startAtEpochMs,
+      startedAt,
+      durationMs,
+      waveCount: waves.length,
+      waves,
+      scores,
+      ended: false,
+    };
+    this._qteSessions.set(sessionId, session);
+    const payload = { type: 'battle_accept', inviteId, session };
+    this._postChannel('qte', payload);
+    this._emit('qteEvent', payload);
+    return session;
+  }
+
+  sendQteDanceHit(sessionId, move) {
+    if (!sessionId) return;
+    this._postChannel('qte', {
+      type: 'dance_hit',
+      sessionId,
+      participantId: this.localId,
+      move: move || 'jump',
+    });
+  }
+
+  leaveQteSession(sessionId) {
+    const session = this._qteSessions.get(sessionId);
+    if (!session || session.ended) return;
+    const prev = session.scores[this.localId] || {
+      id: this.localId,
+      name: this.localParticipant.name || 'Гість',
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+    };
+    session.scores[this.localId] = { ...prev, finished: true, left: true };
+    this._postChannel('qte', {
+      type: 'session_leave',
+      sessionId,
+      participantId: this.localId,
+      score: prev.score || 0,
+      maxCombo: prev.maxCombo || 0,
+    });
+    this._checkFinalizeQteSession(session);
   }
 
   startBattleQte(opponentId, seed = Date.now()) {
@@ -867,6 +1484,7 @@ export class SimulatedCrowdTransport extends EventTarget {
       mode: 'battle',
       seed,
       roomId: opponent.roomId || this.localParticipant.roomId,
+      hostId: this.localId,
       participants: challengers,
       challengers,
       opponentId: opponent.id,
@@ -1007,6 +1625,15 @@ export class SimulatedCrowdTransport extends EventTarget {
       saveLeaderboard(this.leaderboard);
     }
 
+    const localEntry = session.scores[this.localId];
+    this._postChannel('qte', {
+      type: 'score_update',
+      sessionId,
+      mode: session.mode,
+      challengers: session.challengers,
+      scores: { [this.localId]: { ...localEntry } },
+    });
+
     this._emit('qteEvent', {
       type: 'score_update',
       sessionId,
@@ -1016,61 +1643,17 @@ export class SimulatedCrowdTransport extends EventTarget {
     });
 
     if (finished) {
-      session.ended = true;
-      const timer = this._qteTimers.get(sessionId);
-      if (timer) {
-        window.clearInterval(timer);
-        this._qteTimers.delete(sessionId);
+      this._checkFinalizeQteSession(session);
+      if (session.ended) {
+        return {
+          type: 'session_end',
+          sessionId,
+          scores: this._cloneScores(session.scores),
+          challengers: [...session.challengers],
+          mode: session.mode,
+          leaderboard: this.getLeaderboard(),
+        };
       }
-
-      // Persist top bots in this session for a lively reunion leaderboard
-      let winnerId = this.localId;
-      let bestScore = -1;
-      let bestCombo = -1;
-
-      for (const participantId of session.participants) {
-        const entry = session.scores[participantId];
-        if (!entry) continue;
-        if (participantId !== this.localId) {
-          const bot = this.bots.find((b) => b.id === participantId);
-          this.leaderboard = mergeLeaderboardEntry(this.leaderboard, {
-            id: participantId,
-            name: bot?.name || entry.name,
-            city: bot?.city || '',
-            score: entry.score,
-            maxCombo: entry.maxCombo || 0,
-            mode: session.mode,
-            updatedAt: now,
-          });
-        }
-        if (
-          entry.score > bestScore ||
-          (entry.score === bestScore && (entry.maxCombo || 0) > bestCombo) ||
-          (entry.score === bestScore &&
-            (entry.maxCombo || 0) === bestCombo &&
-            participantId === this.localId)
-        ) {
-          bestScore = entry.score;
-          bestCombo = entry.maxCombo || 0;
-          winnerId = participantId;
-        }
-      }
-
-      saveLeaderboard(this.leaderboard);
-      const leaderboardSnapshot = this.getLeaderboard();
-
-      const endPayload = {
-        type: 'session_end',
-        sessionId,
-        winnerId,
-        scores: this._cloneScores(session.scores),
-        challengers: [...session.challengers],
-        mode: session.mode,
-        leaderboard: leaderboardSnapshot,
-      };
-      this._emit('qteEvent', endPayload);
-      this._emit('leaderboard', leaderboardSnapshot);
-      return endPayload;
     }
 
     return null;
@@ -1084,6 +1667,7 @@ export class SimulatedCrowdTransport extends EventTarget {
   getParticipants() {
     return [
       cloneParticipant(this.localParticipant),
+      ...Array.from(this.remotePeers.values(), cloneParticipant),
       ...this.bots.map(cloneParticipant),
     ];
   }
@@ -1120,7 +1704,7 @@ export class LiveKitTransport extends EventTarget {
     this.rooms = normalizeRoomsMap(roomsConfig);
     this.room = null;
     this.lkModule = null;
-    this.localId = config.identity || createId('guest');
+    this.localId = config.identity || getTabPeerId();
     this.encoder = new TextEncoder();
     this.decoder = new TextDecoder();
 
@@ -1149,6 +1733,8 @@ export class LiveKitTransport extends EventTarget {
       seatedId: null,
       clusterId: null,
       moving: false,
+      dancing: false,
+      danceMove: null,
     };
 
     this.remoteParticipants = new Map();
@@ -1165,7 +1751,11 @@ export class LiveKitTransport extends EventTarget {
     this.stageBroadcast = { active: false, speakerId: null };
     this.leaderboard = loadLeaderboard();
     this._qteSessions = new Map();
+    this._qteInvites = new Map();
+    this._qteEndTimers = new Map();
   }
+
+  setQteDancers() {}
 
   _emit(type, detail) {
     this.dispatchEvent(new CustomEvent(type, { detail }));
@@ -1204,6 +1794,10 @@ export class LiveKitTransport extends EventTarget {
             uniformId: this.localParticipant.uniformId,
             memeId: this.localParticipant.memeId,
             portraitId: this.localParticipant.portraitId,
+            gender: this.localParticipant.gender,
+            girlHair: this.localParticipant.girlHair,
+            boyAccessory: this.localParticipant.boyAccessory,
+            footwear: this.localParticipant.footwear,
             registered: this.localParticipant.registered,
           }),
         }),
@@ -1257,7 +1851,9 @@ export class LiveKitTransport extends EventTarget {
         kind: 'audio',
         subscribed: false,
       });
+      this._emit('peerLeft', { participantId: id });
       this._emit('participants', this.getParticipants());
+      this._maybeFinalizePeerSessions(id);
     });
 
     this.room.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
@@ -1325,6 +1921,10 @@ export class LiveKitTransport extends EventTarget {
       } catch (_) {}
       this.room = null;
     }
+    for (const timer of this._qteEndTimers.values()) {
+      window.clearTimeout(timer);
+    }
+    this._qteEndTimers.clear();
     this.remoteParticipants.clear();
     this.subscribedState.clear();
   }
@@ -1348,6 +1948,10 @@ export class LiveKitTransport extends EventTarget {
       uniformId: meta.uniformId ?? prev.uniformId ?? null,
       memeId: meta.memeId ?? prev.memeId ?? null,
       portraitId: meta.portraitId ?? prev.portraitId ?? null,
+      gender: meta.gender ?? prev.gender ?? 'girl',
+      girlHair: meta.girlHair ?? prev.girlHair ?? 'braid',
+      boyAccessory: meta.boyAccessory ?? prev.boyAccessory ?? 'tie',
+      footwear: meta.footwear ?? prev.footwear ?? 'black_cheshky',
       customPhotoDataUrl: prev.customPhotoDataUrl || null,
       registered: Boolean(meta.registered ?? prev.registered ?? false),
       isBot: false,
@@ -1358,6 +1962,8 @@ export class LiveKitTransport extends EventTarget {
       seatedId: prev.seatedId ?? null,
       clusterId: prev.clusterId ?? null,
       moving: prev.moving ?? false,
+      dancing: Boolean(prev.dancing),
+      danceMove: prev.danceMove || null,
     });
   }
 
@@ -1422,36 +2028,208 @@ export class LiveKitTransport extends EventTarget {
         break;
       case 'qte':
         if (msg.payload) {
-          if (msg.payload.type === 'session_start' && msg.payload.session) {
-            this._qteSessions.set(msg.payload.session.sessionId, msg.payload.session);
-          } else if (
-            msg.payload.type === 'score_update' &&
-            msg.payload.scores &&
-            this._qteSessions.has(msg.payload.sessionId)
-          ) {
-            const session = this._qteSessions.get(msg.payload.sessionId);
-            for (const [id, entry] of Object.entries(msg.payload.scores)) {
-              const prev = session.scores[id];
-              if (!prev || entry.score >= prev.score || entry.finished) {
-                session.scores[id] = { ...prev, ...entry };
-              }
-            }
-            msg.payload = { ...msg.payload, scores: { ...session.scores } };
-          } else if (
-            msg.payload.type === 'session_end' &&
-            this._qteSessions.has(msg.payload.sessionId)
-          ) {
-            const session = this._qteSessions.get(msg.payload.sessionId);
-            session.ended = true;
+          this._handleIncomingQtePacket(msg.payload, senderId);
+        }
+        break;
+      case 'ping':
+        if (msg.payload) {
+          this._emit('pingEvent', { ...msg.payload, fromId: senderId });
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  _maybeFinalizePeerSessions(peerId) {
+    for (const session of this._qteSessions.values()) {
+      if (session.ended) continue;
+      if (!Array.isArray(session.participants) || !session.participants.includes(peerId)) continue;
+      if (!session.scores[peerId]) {
+        session.scores[peerId] = { id: peerId, name: peerId, score: 0, combo: 0, maxCombo: 0, finished: true, left: true };
+      } else {
+        session.scores[peerId].finished = true;
+        session.scores[peerId].left = true;
+      }
+      this._checkFinalizeQteSession(session);
+    }
+  }
+
+  _clearQteEndTimer(sessionId) {
+    const timer = this._qteEndTimers.get(sessionId);
+    if (timer) {
+      window.clearTimeout(timer);
+      this._qteEndTimers.delete(sessionId);
+    }
+  }
+
+  _checkFinalizeQteSession(session) {
+    if (!session || session.ended) return;
+    const activeHumans = (session.participants || []).filter(
+      (id) => id === this.localId || this.remoteParticipants.has(id)
+    );
+    if (activeHumans.length === 0) return;
+
+    const allDone = activeHumans.every((id) => Boolean(session.scores?.[id]?.finished));
+    const anyDone = activeHumans.some((id) => Boolean(session.scores?.[id]?.finished));
+
+    if (allDone) {
+      this._finalizeQteSession(session, true);
+    } else if (anyDone && !this._qteEndTimers.has(session.sessionId)) {
+      const graceTimer = window.setTimeout(() => {
+        this._qteEndTimers.delete(session.sessionId);
+        if (!session.ended) this._finalizeQteSession(session, true);
+      }, 3500);
+      this._qteEndTimers.set(session.sessionId, graceTimer);
+    }
+  }
+
+  _finalizeQteSession(session, broadcast = true) {
+    if (!session || session.ended) return null;
+    session.ended = true;
+    this._clearQteEndTimer(session.sessionId);
+
+    let winnerId = this.localId;
+    let bestScore = -1;
+    let bestCombo = -1;
+    for (const [id, entry] of Object.entries(session.scores || {})) {
+      if (
+        entry.score > bestScore ||
+        (entry.score === bestScore && (entry.maxCombo || 0) > bestCombo) ||
+        (entry.score === bestScore && (entry.maxCombo || 0) === bestCombo && id === this.localId)
+      ) {
+        bestScore = entry.score;
+        bestCombo = entry.maxCombo || 0;
+        winnerId = id;
+      }
+    }
+
+    const endPayload = {
+      type: 'session_end',
+      sessionId: session.sessionId,
+      winnerId,
+      scores: cloneScoresMap(session.scores),
+      challengers: [...(session.challengers || session.participants || [])],
+      mode: session.mode,
+      leaderboard: this.getLeaderboard(),
+    };
+    if (broadcast) this._sendPacket('qte', endPayload, true);
+    this._emit('qteEvent', endPayload);
+    this._emit('leaderboard', this.getLeaderboard());
+    return endPayload;
+  }
+
+  _handleIncomingQtePacket(payload, senderId) {
+    if (!payload || !payload.type) return;
+    switch (payload.type) {
+      case 'session_start':
+        if (payload.session?.sessionId) {
+          this._qteSessions.set(payload.session.sessionId, payload.session);
+          this._emit('qteEvent', payload);
+        }
+        break;
+      case 'session_join': {
+        const session = this._qteSessions.get(payload.sessionId);
+        const participant = payload.participant;
+        if (session && participant?.id) {
+          if (!session.participants.includes(participant.id)) {
+            session.participants = [...session.participants, participant.id];
           }
-          if (msg.payload.leaderboard && Array.isArray(msg.payload.leaderboard)) {
-            this.leaderboard = msg.payload.leaderboard;
+          if (!session.challengers.includes(participant.id)) {
+            session.challengers = [...session.challengers, participant.id];
+          }
+          if (!session.scores[participant.id]) {
+            session.scores[participant.id] = {
+              id: participant.id,
+              name: participant.name || 'Учасник',
+              score: 0,
+              combo: 0,
+              maxCombo: 0,
+              finished: false,
+            };
+          }
+          this._emit('qteEvent', {
+            type: 'session_join',
+            sessionId: payload.sessionId,
+            session,
+            participantId: participant.id,
+          });
+        }
+        break;
+      }
+      case 'battle_invite':
+        if (payload.invite?.inviteId && payload.invite.toId === this.localId) {
+          this._qteInvites.set(payload.invite.inviteId, payload.invite);
+          this._emit('qteEvent', payload);
+        }
+        break;
+      case 'battle_cancel':
+      case 'battle_decline':
+        if (payload.inviteId) {
+          this._qteInvites.delete(payload.inviteId);
+          this._emit('qteEvent', payload);
+        }
+        break;
+      case 'battle_accept':
+        if (payload.session?.sessionId) {
+          this._qteSessions.set(payload.session.sessionId, payload.session);
+          if (payload.inviteId) this._qteInvites.delete(payload.inviteId);
+          this._emit('qteEvent', payload);
+        }
+        break;
+      case 'dance_hit':
+        this._emit('qteEvent', payload);
+        break;
+      case 'score_update': {
+        const session = this._qteSessions.get(payload.sessionId);
+        if (session) {
+          mergeSessionScores(session, payload.scores);
+          this._emit('qteEvent', { ...payload, scores: cloneScoresMap(session.scores) });
+          const anyFinished = Object.values(payload.scores || {}).some((e) => e?.finished);
+          if (anyFinished) this._checkFinalizeQteSession(session);
+        } else {
+          this._emit('qteEvent', payload);
+        }
+        break;
+      }
+      case 'session_leave': {
+        const session = this._qteSessions.get(payload.sessionId);
+        const leaverId = payload.participantId || senderId;
+        if (session && leaverId) {
+          const prev = session.scores[leaverId] || { id: leaverId, name: leaverId, score: 0, combo: 0, maxCombo: 0 };
+          session.scores[leaverId] = {
+            ...prev,
+            score: Math.max(prev.score || 0, Number(payload.score) || 0),
+            maxCombo: Math.max(prev.maxCombo || 0, Number(payload.maxCombo) || 0),
+            finished: true,
+            left: true,
+          };
+          this._emit('qteEvent', payload);
+          if (session.mode === 'battle') {
+            this._finalizeQteSession(session, true);
+          } else {
+            this._checkFinalizeQteSession(session);
+          }
+        }
+        break;
+      }
+      case 'session_end': {
+        const session = this._qteSessions.get(payload.sessionId);
+        if (session && !session.ended) {
+          session.ended = true;
+          this._clearQteEndTimer(session.sessionId);
+          mergeSessionScores(session, payload.scores);
+          if (Array.isArray(payload.leaderboard)) {
+            this.leaderboard = payload.leaderboard;
             saveLeaderboard(this.leaderboard);
             this._emit('leaderboard', this.getLeaderboard());
           }
-          this._emit('qteEvent', msg.payload);
+          this._emit('qteEvent', { ...payload, scores: cloneScoresMap(session.scores) });
+        } else if (!session) {
+          this._emit('qteEvent', payload);
         }
         break;
+      }
       default:
         break;
     }
@@ -1532,6 +2310,12 @@ export class LiveKitTransport extends EventTarget {
     this._emit('emoji', payload);
   }
 
+  sendPingEvent(payload) {
+    if (!payload || typeof payload !== 'object') return;
+    const reliable = payload.type !== 'paddle' && payload.type !== 'state';
+    this._sendPacket('ping', payload, reliable);
+  }
+
   setRoomLock(roomId, locked) {
     if (!roomId) return;
     this.roomLocks = { ...this.roomLocks, [roomId]: Boolean(locked) };
@@ -1570,37 +2354,35 @@ export class LiveKitTransport extends EventTarget {
   }
 
   startGroupQte(seed = Date.now(), roomId = 'choreography') {
-    const roomIds = Array.from(this.remoteParticipants.values())
+    const invitedHumanIds = Array.from(this.remoteParticipants.values())
       .filter((p) => p.roomId === roomId)
       .map((p) => p.id);
-    const participants = [this.localId, ...roomIds];
+    const participants = [this.localId];
     const waves = buildWaves(seed, 'group');
     const sessionId = createId('qte_group');
-    const scores = {};
-    for (const id of participants) {
-      const p =
-        id === this.localId
-          ? this.localParticipant
-          : this.remoteParticipants.get(id);
-      scores[id] = {
-        id,
-        name: p?.name || id,
+    const scores = {
+      [this.localId]: {
+        id: this.localId,
+        name: this.localParticipant.name || 'Гість',
         score: 0,
         combo: 0,
         maxCombo: 0,
         finished: false,
-      };
-    }
-
+      },
+    };
+    const startedAt = Date.now();
     const session = {
       sessionId,
       mode: 'group',
       seed,
       roomId,
+      hostId: this.localId,
       participants,
       challengers: participants,
-      startedAt: Date.now(),
-      durationMs: 28000,
+      invitedHumanIds,
+      startAtEpochMs: startedAt + 1200,
+      startedAt,
+      durationMs: 36000,
       waveCount: waves.length,
       waves,
       scores,
@@ -1611,6 +2393,152 @@ export class LiveKitTransport extends EventTarget {
     this._sendPacket('qte', payload, true);
     this._emit('qteEvent', payload);
     return session;
+  }
+
+  joinGroupQte(sessionId) {
+    const session = this._qteSessions.get(sessionId);
+    if (!session || session.ended) return null;
+    if (!session.participants.includes(this.localId)) {
+      session.participants = [...session.participants, this.localId];
+    }
+    if (!session.challengers.includes(this.localId)) {
+      session.challengers = [...session.challengers, this.localId];
+    }
+    if (!session.scores[this.localId]) {
+      session.scores[this.localId] = {
+        id: this.localId,
+        name: this.localParticipant.name || 'Гість',
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        finished: false,
+      };
+    }
+    this._sendPacket('qte', {
+      type: 'session_join',
+      sessionId,
+      participant: {
+        id: this.localId,
+        name: this.localParticipant.name || 'Гість',
+        city: this.localParticipant.city || '',
+      },
+    }, true);
+    this._emit('qteEvent', { type: 'session_join', sessionId, session, participantId: this.localId });
+    return session;
+  }
+
+  sendBattleInvite(opponentId, seed = Math.floor(Math.random() * 900000) + 100000) {
+    const opponent = this.remoteParticipants.get(opponentId);
+    const invite = {
+      inviteId: createId('qte_inv'),
+      fromId: this.localId,
+      fromName: this.localParticipant.name || 'Гість',
+      toId: opponentId,
+      toName: opponent?.name || 'Суперник',
+      roomId: 'choreography',
+      seed,
+      createdAt: Date.now(),
+    };
+    this._qteInvites.set(invite.inviteId, invite);
+    this._sendPacket('qte', { type: 'battle_invite', invite }, true);
+    return { instant: false, invite };
+  }
+
+  cancelBattleInvite(inviteId) {
+    if (!inviteId) return;
+    this._qteInvites.delete(inviteId);
+    this._sendPacket('qte', { type: 'battle_cancel', inviteId, fromId: this.localId }, true);
+  }
+
+  respondBattleInvite(inviteId, accept) {
+    const invite = this._qteInvites.get(inviteId);
+    this._qteInvites.delete(inviteId);
+    if (!accept) {
+      this._sendPacket('qte', {
+        type: 'battle_decline',
+        inviteId,
+        fromId: this.localId,
+        fromName: this.localParticipant.name || 'Гість',
+        toId: invite?.fromId || null,
+      }, true);
+      return null;
+    }
+    if (!invite) return null;
+
+    const sessionId = `qte_battle_${inviteId}`;
+    const startedAt = Date.now();
+    const waves = buildWaves(invite.seed, 'battle');
+    const challengers = [invite.fromId, this.localId];
+    const scores = {
+      [invite.fromId]: {
+        id: invite.fromId,
+        name: invite.fromName || 'Суперник',
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        finished: false,
+      },
+      [this.localId]: {
+        id: this.localId,
+        name: this.localParticipant.name || 'Гість',
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        finished: false,
+      },
+    };
+    const session = {
+      sessionId,
+      mode: 'battle',
+      seed: invite.seed,
+      roomId: 'choreography',
+      hostId: invite.fromId,
+      participants: challengers,
+      challengers,
+      startAtEpochMs: startedAt + 1200,
+      startedAt,
+      durationMs: 36000,
+      waveCount: waves.length,
+      waves,
+      scores,
+      ended: false,
+    };
+    this._qteSessions.set(sessionId, session);
+    const payload = { type: 'battle_accept', inviteId, session };
+    this._sendPacket('qte', payload, true);
+    this._emit('qteEvent', payload);
+    return session;
+  }
+
+  sendQteDanceHit(sessionId, move) {
+    if (!sessionId) return;
+    this._sendPacket('qte', {
+      type: 'dance_hit',
+      sessionId,
+      participantId: this.localId,
+      move: move || 'jump',
+    }, false);
+  }
+
+  leaveQteSession(sessionId) {
+    const session = this._qteSessions.get(sessionId);
+    if (!session || session.ended) return;
+    const prev = session.scores[this.localId] || {
+      id: this.localId,
+      name: this.localParticipant.name || 'Гість',
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+    };
+    session.scores[this.localId] = { ...prev, finished: true, left: true };
+    this._sendPacket('qte', {
+      type: 'session_leave',
+      sessionId,
+      participantId: this.localId,
+      score: prev.score || 0,
+      maxCombo: prev.maxCombo || 0,
+    }, true);
+    this._checkFinalizeQteSession(session);
   }
 
   startBattleQte(opponentId, seed = Date.now()) {
@@ -1638,17 +2566,20 @@ export class LiveKitTransport extends EventTarget {
       },
     };
 
+    const startedAt = Date.now();
     const session = {
       sessionId,
       mode: 'battle',
       seed,
       roomId: this.localParticipant.roomId,
+      hostId: this.localId,
       participants: challengers,
       challengers,
       opponentId: targetId,
       opponentName: opponent?.name || 'Суперник',
-      startedAt: Date.now(),
-      durationMs: 32000,
+      startAtEpochMs: startedAt + 1200,
+      startedAt,
+      durationMs: 36000,
       waveCount: waves.length,
       waves,
       scores,
@@ -1663,20 +2594,19 @@ export class LiveKitTransport extends EventTarget {
 
   reportQteScore(sessionId, score = 0, combo = 0, finished = false, maxCombo = 0) {
     const session = this._qteSessions.get(sessionId);
+    if (!session || session.ended) return null;
     const safeScore = Math.max(0, Math.round(Number(score) || 0));
     const safeCombo = Math.max(0, Math.round(Number(combo) || 0));
     const safeMax = Math.max(safeCombo, Math.round(Number(maxCombo) || 0));
 
-    if (session) {
-      session.scores[this.localId] = {
-        id: this.localId,
-        name: this.localParticipant.name || 'Гість',
-        score: safeScore,
-        combo: safeCombo,
-        maxCombo: Math.max(session.scores[this.localId]?.maxCombo || 0, safeMax),
-        finished: Boolean(finished),
-      };
-    }
+    session.scores[this.localId] = {
+      id: this.localId,
+      name: this.localParticipant.name || 'Гість',
+      score: safeScore,
+      combo: safeCombo,
+      maxCombo: Math.max(session.scores[this.localId]?.maxCombo || 0, safeMax),
+      finished: Boolean(finished),
+    };
 
     if (safeScore > 0 || finished) {
       this.leaderboard = mergeLeaderboardEntry(this.leaderboard, {
@@ -1685,56 +2615,38 @@ export class LiveKitTransport extends EventTarget {
         city: this.localParticipant.city || '',
         score: safeScore,
         maxCombo: safeMax,
-        mode: session?.mode || 'group',
+        mode: session.mode || 'group',
         updatedAt: Date.now(),
       });
       saveLeaderboard(this.leaderboard);
     }
 
-    const localScoreEntry = {
-      id: this.localId,
-      name: this.localParticipant.name || 'Гість',
-      score: safeScore,
-      combo: safeCombo,
-      maxCombo: session?.scores[this.localId]?.maxCombo || safeMax,
-      finished: Boolean(finished),
-    };
+    const localScoreEntry = { ...session.scores[this.localId] };
     const updatePayload = {
       type: 'score_update',
       sessionId,
-      mode: session?.mode || 'group',
-      challengers: session?.challengers || [this.localId],
+      mode: session.mode || 'group',
+      challengers: session.challengers || [this.localId],
       scores: { [this.localId]: localScoreEntry },
     };
     this._sendPacket('qte', updatePayload, true);
     this._emit('qteEvent', {
       ...updatePayload,
-      scores: session ? { ...session.scores } : updatePayload.scores,
+      scores: cloneScoresMap(session.scores),
     });
 
-    if (finished && session) {
-      session.ended = true;
-      let winnerId = this.localId;
-      let best = -1;
-      for (const [id, entry] of Object.entries(session.scores)) {
-        if (entry.score > best) {
-          best = entry.score;
-          winnerId = id;
-        }
+    if (finished) {
+      this._checkFinalizeQteSession(session);
+      if (session.ended) {
+        return {
+          type: 'session_end',
+          sessionId,
+          scores: cloneScoresMap(session.scores),
+          challengers: [...session.challengers],
+          mode: session.mode,
+          leaderboard: this.getLeaderboard(),
+        };
       }
-      const endPayload = {
-        type: 'session_end',
-        sessionId,
-        winnerId,
-        scores: { ...session.scores },
-        challengers: [...session.challengers],
-        mode: session.mode,
-        leaderboard: this.getLeaderboard(),
-      };
-      this._sendPacket('qte', endPayload, true);
-      this._emit('qteEvent', endPayload);
-      this._emit('leaderboard', this.getLeaderboard());
-      return endPayload;
     }
 
     return null;

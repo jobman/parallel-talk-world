@@ -33,7 +33,30 @@ function position(data) {
   const micMuted=data.micMuted!==false;
   return {roomId,x,y,micMuted,isSpeaking:!micMuted && !!data.isSpeaking,
     facing:['up','down','left','right'].includes(facing)?facing:'down',
-    moving:!!moving,seatedId:seat?.id||null,clusterId:seat?.clusterId||null};
+    moving:!!moving,dancing:!!data.dancing,seatedId:seat?.id||null,clusterId:seat?.clusterId||null};
+}
+
+const ALLOWED_QTE_TYPES = new Set([
+  'session_start', 'session_join', 'battle_invite', 'battle_cancel',
+  'battle_decline', 'battle_accept', 'dance_hit', 'score_update',
+  'session_leave', 'session_end',
+]);
+const ALLOWED_PING_TYPES = new Set([
+  'table_join', 'table_leave', 'invite', 'cancel', 'accept',
+  'decline', 'paddle', 'state', 'rematch', 'leave',
+]);
+
+function sendToTarget(ws, toId, message) {
+  if (typeof toId === 'string' && toId) {
+    for (const peer of sessions.values()) {
+      if (peer !== ws && peer.player?.id === toId) {
+        send(peer, message);
+        return;
+      }
+    }
+    return;
+  }
+  broadcast(ws, message);
 }
 function profile(data) {
   const result={registered:true,isBot:false,camOn:false};
@@ -135,6 +158,13 @@ world.on('connection',ws=>{
       } else if(m.type==='emoji' && now-lastEmoji>300 && ['👏','😂','🥂','🔥','❤️'].includes(m.emoji)) {
         lastEmoji=now;
         broadcast(ws,{type:'emoji',participantId:id,roomId:ws.player.roomId,emoji:m.emoji});
+      } else if(m.type==='qte' && raw.length<=8192 && m.payload && typeof m.payload==='object' && ALLOWED_QTE_TYPES.has(m.payload.type)) {
+        sendToTarget(ws, m.toId, {type:'qte',from:id,payload:m.payload});
+      } else if(m.type==='ping' && raw.length<=4096 && m.payload && typeof m.payload==='object' && ALLOWED_PING_TYPES.has(m.payload.type)) {
+        if((m.payload.type==='state' || m.payload.type==='paddle') && raw.length<=512) {
+          credits=Math.min(50,credits+0.35);
+        }
+        sendToTarget(ws, m.toId || m.payload.toId, {type:'ping',from:id,payload:m.payload});
       }
     } catch {ws.close(1008,'invalid');}
   });

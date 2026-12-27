@@ -189,6 +189,97 @@ function showToast(message, variant = 'normal', durationMs = 2400) {
   }, durationMs);
 }
 
+// Floating Multiplayer Invite Banners
+const activeInviteTimers = new Map();
+function ensureInviteStack() {
+  let stack = document.getElementById('mp-invite-stack');
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.id = 'mp-invite-stack';
+    stack.className = 'mp-invite-stack';
+    stack.setAttribute('aria-live', 'assertive');
+    document.body.appendChild(stack);
+  }
+  return stack;
+}
+
+function dismissInviteBanner(id) {
+  if (!id) return;
+  const timer = activeInviteTimers.get(id);
+  if (timer) {
+    window.clearTimeout(timer);
+    activeInviteTimers.delete(id);
+  }
+  const existing = document.querySelector(`[data-invite-banner-id="${CSS.escape(String(id))}"]`);
+  if (existing) existing.remove();
+}
+
+function showInviteBanner({
+  id,
+  icon = '🎮',
+  title = '',
+  subtitle = '',
+  acceptLabel = 'Прийняти',
+  declineLabel = 'Відхилити',
+  onAccept = null,
+  onDecline = null,
+  timeoutMs = 20000,
+}) {
+  if (!id) return;
+  dismissInviteBanner(id);
+  const stack = ensureInviteStack();
+  const card = document.createElement('div');
+  card.className = 'mp-invite-card';
+  card.dataset.inviteBannerId = String(id);
+
+  const iconEl = document.createElement('div');
+  iconEl.className = 'mp-invite-icon';
+  iconEl.setAttribute('aria-hidden', 'true');
+  iconEl.textContent = icon;
+
+  const body = document.createElement('div');
+  body.className = 'mp-invite-body';
+  const titleEl = document.createElement('strong');
+  titleEl.textContent = title;
+  body.append(titleEl);
+  if (subtitle) {
+    const subEl = document.createElement('span');
+    subEl.textContent = subtitle;
+    body.append(subEl);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'mp-invite-actions';
+  const acceptBtn = document.createElement('button');
+  acceptBtn.type = 'button';
+  acceptBtn.className = 'btn btn-primary btn-sm';
+  acceptBtn.textContent = acceptLabel;
+  acceptBtn.onclick = () => {
+    dismissInviteBanner(id);
+    if (typeof onAccept === 'function') onAccept();
+  };
+
+  const declineBtn = document.createElement('button');
+  declineBtn.type = 'button';
+  declineBtn.className = 'btn btn-soft btn-sm';
+  declineBtn.textContent = declineLabel;
+  declineBtn.onclick = () => {
+    dismissInviteBanner(id);
+    if (typeof onDecline === 'function') onDecline();
+  };
+
+  actions.append(acceptBtn, declineBtn);
+  card.append(iconEl, body, actions);
+  stack.appendChild(card);
+
+  try { audioEngine.playSfx('unlock'); } catch (_) {}
+
+  if (timeoutMs > 0) {
+    const timer = window.setTimeout(() => dismissInviteBanner(id), timeoutMs);
+    activeInviteTimers.set(id, timer);
+  }
+}
+
 // Application State
 const savedProfile = loadSavedProfile();
 const state = {
@@ -249,6 +340,7 @@ const state = {
   isTransitioning: false,
   livekitMode: false,
   mapOpen: false,
+  pingWaitingPeers: new Map(),
 };
 
 function markActivityChecked(activityId) {
@@ -373,6 +465,44 @@ const choreographyQte = new ChoreographyQteActivity({
   uniforms: UNIFORMS,
 });
 choreographyQte.onActivityChecked = (id) => markActivityChecked(id);
+choreographyQte.getCurrentRoomId = () => state.currentRoomId;
+choreographyQte.onToast = (msg, variant = 'normal', duration = 2400) => showToast(msg, variant, duration);
+choreographyQte.onInviteDismissed = (id) => dismissInviteBanner(id);
+choreographyQte.onIncomingInvite = ({ kind, invite, session }) => {
+  if (kind === 'battle' && invite) {
+    showInviteBanner({
+      id: invite.inviteId,
+      icon: '⚔️',
+      title: `${invite.fromName} викликає на батл 1×1!`,
+      subtitle: 'Хореографічна зала • 128 BPM',
+      acceptLabel: 'Прийняти',
+      declineLabel: 'Відхилити',
+      onAccept: async () => {
+        if (state.currentRoomId !== 'choreography') {
+          await enterRoom('choreography');
+        }
+        choreographyQte.acceptBattleInvite(invite);
+      },
+      onDecline: () => choreographyQte.declineBattleInvite(invite.inviteId),
+    });
+  } else if (kind === 'group' && session) {
+    const hostName = session.scores?.[session.hostId]?.name || 'Однокласник';
+    showInviteBanner({
+      id: session.sessionId,
+      icon: '🩰',
+      title: `${hostName} почав(ла) груповий танець!`,
+      subtitle: 'Приєднуйтеся біля станка у Танцзалі',
+      acceptLabel: 'Приєднатися',
+      declineLabel: 'Сховати',
+      onAccept: async () => {
+        if (state.currentRoomId !== 'choreography') {
+          await enterRoom('choreography');
+        }
+        choreographyQte.joinGroupSession(session);
+      },
+    });
+  }
+};
 
 choreographyQte.onParticipantsDancingChange = (info) => {
   state.qteDancingIds.clear();
@@ -381,6 +511,7 @@ choreographyQte.onParticipantsDancingChange = (info) => {
   if (!info || !Array.isArray(info.dancerIds) || info.dancerIds.length === 0) {
     transport.setQteDancers?.([], null);
     el.stageWorld?.classList.remove('is-qte-active');
+    syncTransportLocalState(true);
     updateInteractPrompt();
     return;
   }
@@ -389,26 +520,22 @@ choreographyQte.onParticipantsDancingChange = (info) => {
   const slots = ROOMS.choreography?.barreSlots || [];
   const botIds = [];
   const botSlots = {};
-  let slotIdx = 0;
 
-  // Line up local player first along the painted wooden barre facing the mirror
-  if (info.dancerIds.includes(localId)) {
-    state.qteDancingIds.add(localId);
-    if (slots[slotIdx]) {
-      movement.setPosition(slots[slotIdx].x, slots[slotIdx].y, 'up');
-      slotIdx += 1;
-    }
-  }
-
-  for (const id of info.dancerIds) {
-    if (id === localId) continue;
+  // Deterministic barre slot assignment across all tabs so dancers never overlap
+  info.dancerIds.forEach((rawId, idx) => {
+    const id = String(rawId);
     state.qteDancingIds.add(id);
-    botIds.push(id);
-    if (slots[slotIdx]) {
-      botSlots[id] = slots[slotIdx];
-      slotIdx += 1;
+    const slot = slots.length ? slots[idx % slots.length] : null;
+    if (id === localId) {
+      if (slot) movement.setPosition(slot.x, slot.y, 'up');
+    } else {
+      const p = state.participants.find((item) => item && String(item.id) === id);
+      if (p?.isBot) {
+        botIds.push(id);
+        if (slot) botSlots[id] = slot;
+      }
     }
-  }
+  });
 
   transport.setQteDancers?.(botIds, botSlots);
   el.stageWorld?.classList.add('is-qte-active');
@@ -601,7 +728,8 @@ function syncTransportLocalState(force = false) {
   const pos = movement.getState();
   const micLevel = audioEngine.getLocalMicLevel();
   const isSpeaking = Boolean(state.localMicStarted && !state.localMicMuted && micLevel > 0.08);
-  const key = `${state.currentRoomId}:${Math.round(pos.x)}:${Math.round(pos.y)}:${pos.moving ? 1 : 0}:${pos.seatedId || ''}:${isSpeaking ? 1 : 0}:${state.localProfile.registered ? 1 : 0}`;
+  const isDancing = state.qteDancingIds.has(transport.getLocalId());
+  const key = `${state.currentRoomId}:${Math.round(pos.x)}:${Math.round(pos.y)}:${pos.moving ? 1 : 0}:${pos.seatedId || ''}:${isSpeaking ? 1 : 0}:${state.localProfile.registered ? 1 : 0}:${isDancing ? 1 : 0}`;
   const now = performance.now();
   if (!force && key === state.lastSentPosKey) return;
   if (!force && now - state.lastPosSentAt < 83) return;
@@ -631,6 +759,7 @@ function syncTransportLocalState(force = false) {
     moving: Boolean(pos.moving),
     seatedId: pos.seatedId || null,
     clusterId: pos.clusterId || null,
+    dancing: isDancing,
   });
 }
 
@@ -844,11 +973,18 @@ function updateContextActivityButton() {
   el.activityBtn.dataset.contextAction = cfg.action;
 }
 
-function triggerContextAction(action) {
+function triggerContextAction(action, extraOptions = null) {
   switch (action) {
     case 'ping': case 'bench': case 'quiz': case 'chess':
       movement.setInputLocked(true);
-      play(action, markActivityChecked, () => movement.setInputLocked(false));
+      play(action, markActivityChecked, () => movement.setInputLocked(false), {
+        transport,
+        audioEngine,
+        getParticipants: () => state.participants,
+        getLocalId: () => transport.getLocalId(),
+        pingWaitingPeers: state.pingWaitingPeers,
+        ...(extraOptions || {}),
+      });
       break;
     case 'leave_side_room':
       handleDoorAttempt(getRoom(state.currentRoomId).doorways[0]);
@@ -1085,6 +1221,76 @@ function wireTransportEvents(t) {
     state.participants = Array.isArray(event.detail) ? event.detail : [];
     renderRoomRail();
     renderRoster();
+    choreographyQte.onParticipantsUpdated?.();
+  });
+
+  t.addEventListener('peerLeft', (event) => {
+    const peerId = event.detail?.participantId;
+    if (peerId) state.pingWaitingPeers.delete(peerId);
+  });
+
+  t.addEventListener('pingEvent', (event) => {
+    const ev = event.detail;
+    if (!ev || !ev.type) return;
+    const localId = t.getLocalId();
+
+    if (ev.type === 'table_join' && ev.fromId && ev.fromId !== localId) {
+      state.pingWaitingPeers.set(ev.fromId, {
+        id: ev.fromId,
+        name: ev.name || 'Однокласник',
+        joinedAt: Date.now(),
+      });
+      return;
+    }
+    if (ev.type === 'table_leave' && ev.fromId) {
+      state.pingWaitingPeers.delete(ev.fromId);
+      return;
+    }
+    if (ev.type === 'cancel' && ev.inviteId) {
+      dismissInviteBanner(ev.inviteId);
+      return;
+    }
+    if (ev.type === 'invite' && ev.toId === localId && ev.inviteId) {
+      showInviteBanner({
+        id: ev.inviteId,
+        icon: '🏓',
+        title: `${ev.fromName || 'Однокласник'} запрошує на настільний теніс!`,
+        subtitle: 'Вулиця · Гра до 5 очок',
+        acceptLabel: 'Грати',
+        declineLabel: 'Відхилити',
+        onAccept: async () => {
+          const match = {
+            matchId: ev.inviteId,
+            hostId: ev.fromId,
+            guestId: localId,
+            hostName: ev.fromName || 'Суперник',
+            guestName: state.localProfile.name || 'Ви',
+          };
+          t.sendPingEvent?.({
+            type: 'accept',
+            inviteId: ev.inviteId,
+            toId: ev.fromId,
+            match,
+          });
+          if (state.currentRoomId !== 'street') {
+            await enterRoom('street');
+          }
+          const openDialog = document.querySelector('dialog.workshop[open]');
+          if (openDialog) openDialog.close();
+          triggerContextAction('ping', {
+            initialPingMatch: { ...match, isHost: false },
+          });
+        },
+        onDecline: () => {
+          t.sendPingEvent?.({
+            type: 'decline',
+            inviteId: ev.inviteId,
+            toId: ev.fromId,
+            fromName: state.localProfile.name || 'Однокласник',
+          });
+        },
+      });
+    }
   });
 
   t.addEventListener('roomLocks', (event) => {
@@ -1247,7 +1453,7 @@ function setupUiBindings() {
       state.livekitMode = true;
       wireTransportEvents(transport);
       concertHall.transport = transport;
-      choreographyQte.transport = transport;
+      choreographyQte.setTransport(transport);
       el.livekitStatus.textContent = 'Підключено до LiveKit!';
       showToast('LiveKit підключено!', 'good');
     } catch (err) {
@@ -1437,6 +1643,9 @@ window.__FY_DEBUG__ = {
   isMapOpen: () => treasureMap.isOpen(),
   openMap: () => toggleTreasureMap(true),
   closeMap: () => toggleTreasureMap(false),
+  getLocalId: () => transport.getLocalId(),
+  getParticipants: () => state.participants,
+  isDancing: () => state.qteDancingIds.has(transport.getLocalId()),
 };
 
 async function bootstrap() {

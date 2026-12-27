@@ -24,6 +24,8 @@ try {
       if(m.type==='move') Object.assign(ws.peers.get(m.id),m);
       if(m.type==='leave') ws.peers.delete(m.id);
       if(m.type==='emoji') ws.emoji=m;
+      if(m.type==='qte') (ws.qte ||= []).push(m);
+      if(m.type==='ping') (ws.pingEvents ||= []).push(m);
     });
     await once(ws,'open');
     ws.send(JSON.stringify({type:'join',key:randomUUID(),name:'Test '+i,roomId:'street',x:500,y:500,voice:i===19?null:'pcm16-v1'}));
@@ -60,6 +62,49 @@ try {
   await until(()=>sockets.every(s=>[...s.peers.values()].every(p=>p.x===623&&p.roomId==='gym')));
   sockets[0].send(JSON.stringify({type:'emoji',emoji:'👏'}));
   await until(()=>sockets.slice(1).every(s=>s.emoji?.participantId===sockets[0].id));
+
+  // Verify dancing flag, QTE unicast/broadcast relay, and Ping-Pong relay under sustained rate
+  sockets[0].send(JSON.stringify({type:'move',roomId:'choreography',x:460,y:292,dancing:true,micMuted:true}));
+  await until(()=>sockets[1].peers.get(sockets[0].id).dancing===true);
+  sockets[0].send(JSON.stringify({
+    type:'qte', toId:sockets[1].id,
+    payload:{type:'battle_invite',invite:{inviteId:'inv_1',fromId:sockets[0].id,toId:sockets[1].id,seed:12345}},
+  }));
+  await until(()=>sockets[1].qte?.some(e=>e.payload.type==='battle_invite'));
+  assert.equal(sockets[2].qte?.some(e=>e.payload.type==='battle_invite')||false,false);
+  sockets[1].send(JSON.stringify({
+    type:'qte',
+    payload:{type:'battle_accept',inviteId:'inv_1',session:{sessionId:'s1',mode:'battle'}},
+  }));
+  sockets[0].send(JSON.stringify({
+    type:'qte',
+    payload:{type:'dance_hit',sessionId:'s1',participantId:sockets[0].id,move:'jump'},
+  }));
+  sockets[1].send(JSON.stringify({
+    type:'qte',
+    payload:{type:'session_end',sessionId:'s1',scores:{}},
+  }));
+  await until(()=>sockets[2].qte?.some(e=>e.payload.type==='dance_hit') && sockets[0].qte?.some(e=>e.payload.type==='session_end'));
+
+  sockets[0].send(JSON.stringify({type:'ping',payload:{type:'table_join',name:'Test 0'}}));
+  await until(()=>sockets[2].pingEvents?.some(e=>e.payload.type==='table_join'));
+  sockets[0].send(JSON.stringify({type:'ping',toId:sockets[1].id,payload:{type:'invite',inviteId:'p1',toId:sockets[1].id}}));
+  sockets[1].send(JSON.stringify({type:'ping',toId:sockets[0].id,payload:{type:'accept',inviteId:'p1',toId:sockets[0].id}}));
+  await until(()=>sockets[1].pingEvents?.some(e=>e.payload.type==='invite') && sockets[0].pingEvents?.some(e=>e.payload.type==='accept'));
+  assert.equal(sockets[2].pingEvents?.some(e=>e.payload.type==='invite')||false,false);
+
+  const statesBefore=sockets[1].pingEvents?.filter(e=>e.payload.type==='state').length||0;
+  for(let i=0;i<30;i++) {
+    sockets[0].send(JSON.stringify({type:'ping',toId:sockets[1].id,payload:{type:'state',matchId:'p1',seq:i+1,x:260,y:170,vx:100,vy:180,hostX:260,guestX:260,scoreHost:0,scoreGuest:0,serveTimer:0,winner:null}}));
+    sockets[1].send(JSON.stringify({type:'ping',toId:sockets[0].id,payload:{type:'paddle',matchId:'p1',x:260+i}}));
+    await new Promise(r=>setTimeout(r,55));
+  }
+  await until(()=>((sockets[1].pingEvents?.filter(e=>e.payload.type==='state').length||0)-statesBefore)===30);
+  assert.equal(sockets[2].pingEvents?.some(e=>e.payload.type==='state')||false,false);
+  assert.equal(sockets[0].readyState,1);
+  assert.equal(sockets[1].readyState,1);
+  console.log('QTE, dancing flag, and 30-frame Ping-Pong unicast relay passed');
+
   sockets[0].send(JSON.stringify({type:'move',roomId:'invalid',x:0,y:0}));
   await until(()=>sockets.slice(1).every(s=>s.peers.size===18));
   console.log('20 clients: join, 480 moves, emoji, invalid room and cleanup passed');

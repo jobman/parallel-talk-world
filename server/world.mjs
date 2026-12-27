@@ -1,0 +1,106 @@
+import {createServer} from 'node:http';
+import {randomUUID} from 'node:crypto';
+import {WebSocketServer} from 'ws';
+import {ROOMS, ROOM_ORDER, WORLD_W, WORLD_H} from '../public/js/config/rooms.js';
+
+const origin = process.env.WORLD_ORIGIN || 'https://solomon-deal.org';
+const server = createServer((req,res)=>{
+  res.writeHead(req.url==='/health' ? 200 : 404);
+  res.end();
+});
+const world = new WebSocketServer({noServer:true, maxPayload:200000});
+const sessions = new Map();
+server.on('upgrade',(req,socket,head)=>{
+  if(req.headers.origin!==origin || req.url!=='/parallel-talk-world/ws' || world.clients.size>=36) {
+    socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+    return;
+  }
+  world.handleUpgrade(req,socket,head,ws=>world.emit('connection',ws));
+});
+function send(ws,message) {
+  if(ws.readyState!==1) return;
+  if(ws.bufferedAmount>8000000) return ws.terminate();
+  ws.send(JSON.stringify(message));
+}
+function broadcast(ws,message) {
+  for(const peer of sessions.values()) if(peer!==ws) send(peer,message);
+}
+function position(data) {
+  const {roomId,x,y,facing,moving,seatedId}=data;
+  if(!ROOM_ORDER.includes(roomId)||!Number.isFinite(x)||!Number.isFinite(y)||
+      x<0||x>WORLD_W||y<0||y>WORLD_H) throw Error();
+  const seat=ROOMS[roomId].seats?.find(s=>s.id===seatedId);
+  return {roomId,x,y,facing:['up','down','left','right'].includes(facing)?facing:'down',
+    moving:!!moving,seatedId:seat?.id||null,clusterId:seat?.clusterId||null};
+}
+function profile(data) {
+  const result={registered:true,isBot:false,micMuted:true,camOn:false};
+  for(const key of ['name','city','gender','uniformId','memeId','portraitId','girlHair','boyAccessory','footwear']) {
+    result[key]=typeof data[key]==='string'?data[key].replace(/[<>\u0000-\u001f]/g,'').slice(0,64):'';
+  }
+  result.name=result.name.trim()||'Гість';
+  const photo=data.customPhotoDataUrl;
+  result.customPhotoDataUrl=typeof photo==='string' && photo.length<=180000 &&
+    /^data:image\/(jpeg|png|webp);base64,[a-zA-Z0-9+/]+=*$/.test(photo)?photo:null;
+  return result;
+}
+world.on('connection',ws=>{
+  let alive=true, credits=50, updated=Date.now(), lastProfile=0, lastEmoji=0;
+  const deadline=setTimeout(()=>ws.close(1008),10000);
+  const heartbeat=setInterval(()=>{
+    if(!alive) return ws.terminate();
+    alive=false;
+    ws.ping();
+  },15000);
+  ws.on('pong',()=>{alive=true;});
+  ws.on('error',()=>ws.terminate());
+  ws.on('close',()=>{
+    clearInterval(heartbeat);
+    clearTimeout(deadline);
+    if(sessions.get(ws.key)!==ws) return;
+    sessions.delete(ws.key);
+    broadcast(ws,{type:'leave',id:ws.player.id});
+  });
+  ws.on('message',(raw,binary)=>{
+    const now=Date.now();
+    credits=Math.min(50,credits+(now-updated)*.025)-1-Math.floor(raw.length/12000);
+    updated=now;
+    if(binary||credits<0) return ws.close(1008);
+    try {
+      const m=JSON.parse(raw);
+      if(!ws.player) {
+        if(m.type!=='join'||typeof m.key!=='string'||!/^[a-f0-9-]{36}$/.test(m.key)) throw Error();
+        const previous=sessions.get(m.key);
+        if(!previous && sessions.size>=30) return ws.close(4010,'full');
+        ws.player={...profile(m),...position(m),id:previous?.player.id||randomUUID()};
+        ws.key=m.key;
+        sessions.set(ws.key,ws);
+        previous?.terminate();
+        clearTimeout(deadline);
+        send(ws,{type:'welcome',id:ws.player.id});
+        for(const other of sessions.values()) {
+          if(other!==ws) send(ws,{type:'player',...other.player});
+        }
+        broadcast(ws,{type:'player',...ws.player});
+        return;
+      }
+      if(sessions.get(ws.key)!==ws) return;
+      const id=ws.player.id;
+      if(m.type==='move') {
+        const delta=position(m);
+        Object.assign(ws.player,delta);
+        broadcast(ws,{type:'move',id,...delta});
+      } else if(m.type==='profile' && now-lastProfile>500) {
+        lastProfile=now;
+        Object.assign(ws.player,profile(m));
+        broadcast(ws,{type:'player',...ws.player});
+      } else if(m.type==='emoji' && now-lastEmoji>300 && ['👏','😂','🥂','🔥','❤️'].includes(m.emoji)) {
+        lastEmoji=now;
+        broadcast(ws,{type:'emoji',participantId:id,roomId:ws.player.roomId,emoji:m.emoji});
+      }
+    } catch {ws.close(1008,'invalid');}
+  });
+});
+server.listen(Number(process.env.PORT??8791),'127.0.0.1',()=>{
+  console.log('Listening',server.address().port);
+});

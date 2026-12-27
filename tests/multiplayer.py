@@ -1,0 +1,79 @@
+"""Run with Python Playwright + Chrome. Pass --live to verify the deployed site."""
+import subprocess, os, sys, threading, http.server
+from playwright.sync_api import sync_playwright
+
+live = '--live' in sys.argv
+origin = 'https://solomon-deal.org' if live else 'http://127.0.0.1:18790'
+url = origin + ('/parallel-talk-world/' if live else '/')
+server = None
+if not live:
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def log_message(self,*args): pass
+        def __init__(self,*args,**kwargs):
+            super().__init__(*args, directory='public',**kwargs)
+    httpd=http.server.ThreadingHTTPServer(('127.0.0.1',18790),Handler)
+    threading.Thread(target=httpd.serve_forever,daemon=True).start()
+    server = subprocess.Popen(['node','server/world.mjs'],env=dict(os.environ,PORT='18791',WORLD_ORIGIN=origin))
+try:
+    with sync_playwright() as p:
+        browser=p.chromium.launch(channel='chrome',args=['--disable-background-timer-throttling'])
+        errors=[]
+        def guest(name):
+            ctx=browser.new_context()
+            page=ctx.new_page()
+            page.add_init_script("""window.WebSocket=class extends WebSocket {
+              constructor(...args){super(...args);window.testSocket=this;
+              }
+            }""")
+            page.on('pageerror',lambda e: (errors.append(str(e)), print(e)))
+            page.set_default_timeout(8500)
+            page.goto(url+'?online=1')
+            page.click('#enter-btn')
+            page.click('.studio canvas')
+            page.click('.accept')
+            page.fill('#onb-name-input',name)
+            page.click('[data-action=submit]')
+            page.wait_for_selector('#enter-overlay',state='hidden')
+            page.wait_for_function("document.querySelector('#world-status').textContent.startsWith('Онлайн')")
+            return page
+        first=guest('Test-A')
+        second=guest('Test-B')
+        def sees(page,name):
+            peer=page.locator('.fy-avatar.is-remote').filter(has_text=name)
+            peer.wait_for(state='visible')
+            peer.locator('img').first.wait_for(state='attached')
+            return peer
+        remote=sees(first,'Test-B')
+        sees(second,'Test-A')
+        print('Street: both portraits visible')
+        second.bring_to_front()
+        old=remote.evaluate('(el)=>el.style.left')
+        second.keyboard.down('d')
+        second.wait_for_timeout(600)
+        second.keyboard.up('d')
+        second.wait_for_timeout(300)
+        assert remote.evaluate('(el)=>el.style.left')!=old
+        second.click('[data-rail-room=gym]')
+        remote.wait_for(state='detached')
+        first.click('[data-rail-room=gym]')
+        sees(second,'Test-A')
+        sees(first,'Test-B')
+        print('Movement and gym OK')
+        second.evaluate("testSocket.close()")
+        remote.wait_for(state='detached')
+        sees(first,'Test-B')
+        second.reload()
+        second.click('#quick-reenter-btn')
+        second.wait_for_timeout(600)
+        second.click('[data-rail-room=gym]')
+        sees(first,'Test-B')
+        sees(second,'Test-A')
+        second.close()
+        remote.wait_for(state='detached')
+        print('Reload, return and disconnect OK')
+        assert not errors,errors
+        browser.close()
+finally:
+    if server:
+        server.terminate()
+        server.wait()

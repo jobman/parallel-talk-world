@@ -11,6 +11,27 @@ trap 'rm -rf -- "$tmp"' EXIT
 git archive "$sha:public" | tar -xf - -C "$tmp"
 [[ -z $(find "$tmp" -type l -print -quit) && -s $tmp/index.html ]]
 chmod -R a+rX "$tmp"
+if git cat-file -e "$sha:server/world.mjs" 2>/dev/null; then
+  runtime="$base/runtime"
+  mkdir -p "$runtime"
+  version=$(git ls-tree -r "$sha" -- server public/js/config/rooms.js public/js/package.json | sha256sum | cut -d' ' -f1)
+  if [[ ! -d $runtime/$version ]]; then
+    stage=$(mktemp -d "$runtime/.prepare.XXXXXXXX")
+    trap 'rm -rf -- "$tmp" "$stage"' EXIT
+    git archive "$sha" server public/js/config/rooms.js public/js/package.json | tar -xf - -C "$stage"
+    [[ -z $(find "$stage" -type l -print -quit) ]]
+    npm ci --prefix "$stage/server" --omit=dev --ignore-scripts --no-fund --no-audit --cache "$runtime/.npm"
+    node --check "$stage/server/world.mjs"
+    chmod -R a+rX "$stage"
+    mv -T "$stage" "$runtime/$version"
+  fi
+  if [[ $(readlink "$runtime/current" || true) != "$runtime/$version" ]]; then
+    ln -sfn "$runtime/$version" "$runtime/next"
+    mv -Tf "$runtime/next" "$runtime/current"
+    touch "$runtime/reload"
+  fi
+  find "$runtime" -mindepth 1 -maxdepth 1 -type d -regextype posix-extended -regex '.*/[0-9a-f]{64}' ! -path "$runtime/$version" -mtime +7 -exec rm -rf -- {} +
+fi
 if [[ ! -d $dest ]]; then mv -T "$tmp" "$dest"; fi
 ln -sfn "$dest" "$base/next"
 mv -Tf "$base/next" "$base/current"

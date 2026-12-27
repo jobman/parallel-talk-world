@@ -3513,3 +3513,5 @@ button.top-room-badge:hover {
     right: 10px;
   }
 }
+#world-status { font-size: 12px; font-weight: 700; color: #215e52; }
+.fy-avatar.is-remote { transition: left 90ms linear, top 90ms linear; }

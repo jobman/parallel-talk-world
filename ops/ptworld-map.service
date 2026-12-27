@@ -1,0 +1,17 @@
+[Unit]
+Description=Parallel Talk World map
+After=network.target
+[Service]
+DynamicUser=yes
+WorkingDirectory=/var/www/ptworld/runtime/current
+ExecStart=/usr/bin/node server/world.mjs
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+InaccessiblePaths=/srv/ptworld
+MemoryMax=256M
+[Install]
+WantedBy=multi-user.target

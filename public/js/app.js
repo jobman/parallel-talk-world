@@ -10,6 +10,7 @@ import {
 } from './config/rooms.js';
 import { SpatialAudioEngine } from './engine/audio-physics.js';
 import { SimulatedCrowdTransport, LiveKitTransport } from './engine/transport.js';
+import { WorldTransport } from './engine/world.js';
 import { MovementController } from './engine/movement.js';
 import { AvatarLayer } from './engine/avatar-renderer.js';
 import { openRegistrationModal, loadSavedProfile } from './activities/onboarding.js';
@@ -281,7 +282,8 @@ function updateTopProgress() {
 const audioEngine = new SpatialAudioEngine();
 audioEngine.setMusicScale(state.musicScale);
 
-let transport = new SimulatedCrowdTransport(ROOMS);
+const offlineDemo = ['localhost','127.0.0.1'].includes(location.hostname) && !location.search.includes('online=1');
+let transport = offlineDemo ? new SimulatedCrowdTransport(ROOMS) : new WorldTransport(ROOMS);
 const avatarLayer = new AvatarLayer(el.avatarLayer);
 const treasureMap = new TreasureMapActivity({
   modalRoot: el.modalRoot || document.getElementById('modal-root'),
@@ -598,7 +600,7 @@ function syncTransportLocalState(force = false) {
   const key = `${state.currentRoomId}:${Math.round(pos.x)}:${Math.round(pos.y)}:${pos.moving ? 1 : 0}:${pos.seatedId || ''}:${isSpeaking ? 1 : 0}:${state.localProfile.registered ? 1 : 0}`;
   const now = performance.now();
   if (!force && key === state.lastSentPosKey) return;
-  if (!force && pos.moving && now - state.lastPosSentAt < 83) return;
+  if (!force && now - state.lastPosSentAt < 83) return;
   state.lastPosSentAt = now;
   state.lastSentPosKey = key;
 
@@ -903,6 +905,7 @@ function openOnboarding() {
       }
       audioEngine.playSfx('register');
       syncTransportLocalState(true);
+      transport.open?.();
       renderChecklist();
       renderRoster();
       renderRoomRail();
@@ -1114,6 +1117,7 @@ function setupUiBindings() {
     state.localProfile.registered = true;
     el.enterOverlay.classList.add('hidden');
     await enterRoom('lobby', null, { skipFade: false });
+    transport.open?.();
     audioEngine.playSfx('register');
     showToast(`З поверненням, ${state.localProfile.name}!`, 'good', 2400);
     el.stageViewport.focus();
@@ -1300,7 +1304,7 @@ function frame(now) {
     (p) => p && p.roomId === state.currentRoomId && p.id !== localId
   );
 
-  const pos = movement.step(dt, roomPeers);
+  const pos = movement.step(dt, roomPeers, localId);
   const room = getRoom(state.currentRoomId);
   const baseAudio = room.audioParams || { refDistance: 120, rolloffFactor: 1.6, maxDistance: 260 };
   const radiusScale = getSoundRadiusPreset().scale;

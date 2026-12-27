@@ -312,7 +312,7 @@ export class MovementController {
     }
   }
 
-  step(dtSec, otherParticipants = []) {
+  step(dtSec, otherParticipants = [], localId = '') {
     const dt = Math.min(Math.max(dtSec || 0, 0), 0.08);
     if (this._doorCooldownMs > 0) {
       this._doorCooldownMs = Math.max(0, this._doorCooldownMs - dt * 1000);
@@ -403,7 +403,9 @@ export class MovementController {
         const dx = this._x - peer.x;
         const dy = this._y - peer.y;
         const dist = Math.hypot(dx, dy);
-        if (dist > 0.5 && dist < minSep) {
+        if (dist <= 0.5 && localId) {
+          sepX += localId < peer.id ? -2 : 2;
+        } else if (dist > 0.5 && dist < minSep) {
           const push = ((minSep - dist) / minSep) * 62 * dt;
           sepX += (dx / dist) * push;
           sepY += (dy / dist) * push;

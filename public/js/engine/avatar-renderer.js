@@ -275,6 +275,47 @@ function injectStyles() {
       transform-origin: 32px 42px;
     }
 
+    /* 3rd-person map-reading pose + miniature unrolled parchment prop */
+    .fy-held-map {
+      position: absolute;
+      left: 50%;
+      bottom: 24%;
+      width: 92%;
+      transform: translateX(-50%) scaleX(0.15) scaleY(0.75);
+      transform-origin: center center;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6;
+      filter: drop-shadow(0 3px 5px rgba(59, 38, 22, 0.34));
+      transition: opacity 0.2s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fy-held-map svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .fy-avatar.is-reading-map .fy-held-map {
+      opacity: 1;
+      transform: translateX(-50%) scaleX(1) scaleY(1);
+    }
+    .fy-avatar.is-reading-map .fy-arm-left {
+      transform: rotate(-34deg) translate(3px, -2px);
+      transform-origin: 18px 16px;
+      transition: transform 0.26s ease;
+    }
+    .fy-avatar.is-reading-map .fy-arm-right {
+      transform: rotate(34deg) translate(-3px, -2px);
+      transform-origin: 46px 16px;
+      transition: transform 0.26s ease;
+    }
+    .fy-avatar.is-reading-map .fy-head-wrap {
+      transform: translateX(-50%) translateY(4%) rotate(-3deg);
+      transition: transform 0.26s ease;
+    }
+    .fy-avatar.is-reading-map .fy-avatar-figure {
+      z-index: 8;
+    }
+
     /* Live Choreography dance moves (128 BPM = 0.468s/beat) */
     .fy-avatar.is-dancing .fy-avatar-figure {
       animation: fy-dance-bounce 0.468s ease-in-out infinite;
@@ -503,42 +544,146 @@ function injectStyles() {
       justify-content: center;
       transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .fy-zone-door:hover {
+    .fy-zone-door:hover,
+    .fy-zone-door.is-tablet-hovered {
       background: rgba(255, 232, 168, 0.16);
       border-color: rgba(217, 155, 68, 0.85);
       box-shadow: 0 0 18px rgba(242, 194, 88, 0.42), inset 0 0 16px rgba(255, 232, 168, 0.24);
       z-index: 35;
     }
-    .fy-zone-door.is-locked:hover {
+    .fy-zone-door.is-locked:hover,
+    .fy-zone-door.is-locked.is-tablet-hovered {
       border-color: rgba(160, 100, 88, 0.85);
       background: rgba(160, 100, 88, 0.12);
     }
+    /* Dynamic hovering wooden room-name tablets (editable text/font in rooms.js) */
+    .fy-zone-door-label,
+    .fy-door-label,
+    .fy-wooden-tablet {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 2.5px 10px;
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(
+          92deg,
+          rgba(125, 84, 50, 0.065) 0px,
+          rgba(125, 84, 50, 0.065) 2px,
+          transparent 2px,
+          transparent 8px
+        ),
+        linear-gradient(180deg, #f0d8b2 0%, #dfbe93 52%, #cda26f 100%);
+      border: 1.5px solid #6e4728;
+      color: #3a2315;
+      font-family: Georgia, 'Times New Roman', 'Palatino Linotype', serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      line-height: 1.15;
+      white-space: nowrap;
+      text-shadow: 0 1px 0 rgba(255, 246, 228, 0.65);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 246, 228, 0.78),
+        inset 0 -1px 0 rgba(109, 72, 42, 0.35),
+        0 2px 5px rgba(42, 24, 10, 0.36);
+      pointer-events: none;
+      opacity: 0.97;
+      transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .fy-zone-door-label::before,
+    .fy-zone-door-label::after,
+    .fy-door-label::before,
+    .fy-door-label::after,
+    .fy-wooden-tablet::before,
+    .fy-wooden-tablet::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 2.6px;
+      height: 2.6px;
+      border-radius: 50%;
+      transform: translateY(-50%);
+      background: radial-gradient(circle at 35% 35%, #f5dfb0, #6d4c30);
+      box-shadow: 0 0.5px 1px rgba(42, 24, 10, 0.55);
+    }
+    .fy-zone-door-label::before,
+    .fy-door-label::before,
+    .fy-wooden-tablet::before { left: 3.5px; }
+    .fy-zone-door-label::after,
+    .fy-door-label::after,
+    .fy-wooden-tablet::after { right: 3.5px; }
     .fy-zone-door-label {
       margin-bottom: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 250, 238, 0.92);
-      border: 1.4px solid rgba(92, 64, 44, 0.72);
-      color: #3f2b1f;
-      font-size: 10px;
-      font-weight: 800;
-      line-height: 1.25;
-      white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(59, 40, 24, 0.2);
-      pointer-events: none;
-      opacity: 0.92;
-      transition: transform 0.14s ease, opacity 0.14s ease, background 0.14s ease;
+    }
+    .fy-wooden-tablet {
+      position: absolute;
+      transform-origin: center center;
+      transform:
+        translate(-50%, -50%)
+        perspective(360px)
+        rotateX(var(--t-rx, 0deg))
+        rotateY(var(--t-ry, 0deg))
+        rotate(var(--t-rz, 0deg))
+        skewX(var(--t-sx, 0deg))
+        skewY(var(--t-sy, 0deg))
+        scale(var(--t-scale, 1));
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 36;
+      padding: 3px 11px;
+      font-size: 11px;
+      backface-visibility: hidden;
+    }
+    .fy-zone-door:hover .fy-zone-door-label,
+    .fy-wooden-tablet:hover,
+    .fy-wooden-tablet.is-door-hovered {
+      opacity: 1;
+      filter: brightness(1.06);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 249, 236, 0.9),
+        inset 0 -1px 0 rgba(109, 72, 42, 0.35),
+        0 0 10px rgba(242, 194, 88, 0.65),
+        0 4px 10px rgba(42, 24, 10, 0.38);
     }
     .fy-zone-door:hover .fy-zone-door-label {
-      opacity: 1;
       transform: translateY(-2px) scale(1.05);
-      background: #fff8e2;
-      border-color: #b6684b;
     }
-    .fy-zone-door.is-outdoor .fy-zone-door-label {
-      background: rgba(242, 249, 239, 0.92);
-      border-color: rgba(74, 114, 72, 0.78);
-      color: #2f4b32;
+    .fy-wooden-tablet:hover,
+    .fy-wooden-tablet.is-door-hovered {
+      transform:
+        translate(-50%, -50%)
+        perspective(360px)
+        rotateX(var(--t-rx, 0deg))
+        rotateY(var(--t-ry, 0deg))
+        rotate(var(--t-rz, 0deg))
+        skewX(var(--t-sx, 0deg))
+        skewY(var(--t-sy, 0deg))
+        scale(calc(var(--t-scale, 1) * 1.07));
+      z-index: 46;
+    }
+    .fy-zone-door.is-outdoor .fy-zone-door-label,
+    .fy-wooden-tablet.is-outdoor {
+      background:
+        repeating-linear-gradient(
+          92deg,
+          rgba(70, 96, 60, 0.07) 0px,
+          rgba(70, 96, 60, 0.07) 2px,
+          transparent 2px,
+          transparent 9px
+        ),
+        linear-gradient(180deg, #e7e3c4 0%, #d4d3ac 55%, #b9bc8f 100%);
+      border-color: #556e48;
+      color: #293c28;
+    }
+    .fy-zone-door.is-locked .fy-zone-door-label,
+    .fy-wooden-tablet.is-locked {
+      background: linear-gradient(180deg, #e2d8cc 0%, #cbbca8 100%);
+      border-color: #846f5c;
+      color: #5b493c;
+      opacity: 0.88;
     }
     .fy-zone-object {
       position: absolute;
@@ -823,6 +968,18 @@ function buildDoorSvg(isOutdoor = false, isLocked = false) {
   </svg>`;
 }
 
+function buildHeldMapSvg() {
+  return `<svg viewBox="0 0 64 42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="6" y="7" width="52" height="28" rx="2.5" fill="#f3e3bf" stroke="#7c5432" stroke-width="2"/>
+    <line x1="16" y1="8" x2="16" y2="34" stroke="rgba(124,84,50,0.22)" stroke-width="1"/>
+    <line x1="48" y1="8" x2="48" y2="34" stroke="rgba(124,84,50,0.22)" stroke-width="1"/>
+    <path d="M16 25 Q26 14 34 22 T46 16" fill="none" stroke="#b3392e" stroke-width="2" stroke-dasharray="3.5 2.5" stroke-linecap="round"/>
+    <path d="M44 13 L50 19 M50 13 L44 19" stroke="#a8281e" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="2.5" y="4" width="6" height="34" rx="3" fill="#9c6a3e" stroke="#4f331d" stroke-width="1.6"/>
+    <rect x="55.5" y="4" width="6" height="34" rx="3" fill="#9c6a3e" stroke="#4f331d" stroke-width="1.6"/>
+  </svg>`;
+}
+
 function buildBlobSvg() {
   return `<svg class="fy-blob-svg" viewBox="0 0 64 76" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <path d="M32 6 C46 6, 55 17, 56 33 C57 46, 58 59, 52 66 C48 70, 42 66, 39 69 C35 72, 29 72, 25 69 C22 66, 16 70, 12 66 C6 59, 7 46, 8 33 C9 17, 18 6, 32 6 Z"
@@ -1081,6 +1238,12 @@ export class AvatarLayer {
       blobHolder.innerHTML = buildBlobSvg();
       fig.appendChild(blobHolder);
 
+      const heldMap = document.createElement('div');
+      heldMap.className = 'fy-held-map';
+      heldMap.setAttribute('aria-hidden', 'true');
+      heldMap.innerHTML = buildHeldMapSvg();
+      fig.appendChild(heldMap);
+
       el.appendChild(fig);
 
       rec.figureEl = fig;
@@ -1133,6 +1296,12 @@ export class AvatarLayer {
     memeBadge.className = 'fy-meme-badge';
     memeBadge.style.display = 'none';
     fig.appendChild(memeBadge);
+
+    const heldMap = document.createElement('div');
+    heldMap.className = 'fy-held-map';
+    heldMap.setAttribute('aria-hidden', 'true');
+    heldMap.innerHTML = buildHeldMapSvg();
+    fig.appendChild(heldMap);
 
     el.appendChild(fig);
 
@@ -1202,6 +1371,7 @@ export class AvatarLayer {
       localStream = null,
       nearbyAudioMap = null,
       onAvatarClick = null,
+      readingMap = false,
     } = options || {};
 
     const activeIds = new Set();
@@ -1250,6 +1420,7 @@ export class AvatarLayer {
       el.classList.toggle('is-seated', Boolean(p.seatedId) && !p.dancing);
       el.classList.toggle('is-speaking', Boolean(p.isSpeaking));
       el.classList.toggle('is-facing-left', p.facing === 'left');
+      el.classList.toggle('is-reading-map', Boolean(isLocal && readingMap));
 
       const isDancing = Boolean(p.dancing);
       el.classList.toggle('is-dancing', isDancing);
@@ -1447,7 +1618,7 @@ export class AvatarLayer {
       this._markerLayer.appendChild(btn);
     }
 
-    // Real painted architectural door hit-zones with subtle warm threshold label
+    // Real painted architectural door hit-zones with dynamic hovering wooden room-name tablets
     for (const door of roomConfig.doorways || []) {
       const isLocked = Boolean(
         roomLocks && (roomLocks[door.targetRoom] ?? roomLocks[door.id])
@@ -1455,6 +1626,7 @@ export class AvatarLayer {
       const targetRoom = ROOMS[door.targetRoom];
       const isOutdoorDoor = Boolean(roomConfig.isOutdoor || targetRoom?.isOutdoor);
       const labelText = door.labelUa || targetRoom?.shortUa || '';
+      const displayText = isLocked ? `🔒 ${labelText}` : labelText;
       const btn = document.createElement('button');
       btn.type = 'button';
 
@@ -1467,10 +1639,40 @@ export class AvatarLayer {
         btn.title = isLocked ? `${labelText} (зачинено)` : `Перейти: ${labelText}`;
         btn.setAttribute('aria-label', btn.title);
 
-        const label = document.createElement('span');
-        label.className = 'fy-zone-door-label';
-        label.textContent = isLocked ? `🔒 ${labelText}` : `→ ${labelText}`;
-        btn.appendChild(label);
+        if (door.tabletPos && Number.isFinite(door.tabletPos.x) && Number.isFinite(door.tabletPos.y)) {
+          const tp = door.tabletPos;
+          const tablet = document.createElement('button');
+          tablet.type = 'button';
+          tablet.className = `fy-wooden-tablet${isOutdoorDoor ? ' is-outdoor' : ''}${isLocked ? ' is-locked' : ''}`;
+          tablet.style.left = pctX(tp.x);
+          tablet.style.top = pctY(tp.y);
+          if (Number.isFinite(tp.rotateX)) tablet.style.setProperty('--t-rx', `${tp.rotateX}deg`);
+          if (Number.isFinite(tp.rotateY)) tablet.style.setProperty('--t-ry', `${tp.rotateY}deg`);
+          if (Number.isFinite(tp.rotate)) tablet.style.setProperty('--t-rz', `${tp.rotate}deg`);
+          if (Number.isFinite(tp.skewX)) tablet.style.setProperty('--t-sx', `${tp.skewX}deg`);
+          if (Number.isFinite(tp.skewY)) tablet.style.setProperty('--t-sy', `${tp.skewY}deg`);
+          if (Number.isFinite(tp.scale)) tablet.style.setProperty('--t-scale', String(tp.scale));
+          tablet.textContent = displayText;
+          tablet.title = btn.title;
+          tablet.setAttribute('aria-label', btn.title);
+
+          btn.addEventListener('mouseenter', () => tablet.classList.add('is-door-hovered'));
+          btn.addEventListener('mouseleave', () => tablet.classList.remove('is-door-hovered'));
+          tablet.addEventListener('mouseenter', () => btn.classList.add('is-tablet-hovered'));
+          tablet.addEventListener('mouseleave', () => btn.classList.remove('is-tablet-hovered'));
+          tablet.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (typeof onDoorClick === 'function') {
+              onDoorClick(door);
+            }
+          });
+          this._markerLayer.appendChild(tablet);
+        } else {
+          const label = document.createElement('span');
+          label.className = 'fy-zone-door-label';
+          label.textContent = displayText;
+          btn.appendChild(label);
+        }
       } else {
         btn.className = `fy-pin-btn fy-pin-door${isOutdoorDoor ? ' is-outdoor' : ''}${isLocked ? ' is-locked' : ''}`;
         btn.style.left = pctX(door.x);
@@ -1484,7 +1686,7 @@ export class AvatarLayer {
 
         const label = document.createElement('span');
         label.className = 'fy-door-label';
-        label.textContent = labelText;
+        label.textContent = displayText;
 
         btn.appendChild(svgWrap);
         btn.appendChild(label);
@@ -1498,6 +1700,18 @@ export class AvatarLayer {
       });
       this._markerLayer.appendChild(btn);
     }
+  }
+
+  getLocalAvatarScreenPoint() {
+    if (!this._avatarLayer) return null;
+    const localFig = this._avatarLayer.querySelector('.fy-avatar.is-local .fy-avatar-figure');
+    if (!localFig) return null;
+    const rect = localFig.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) return null;
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height * 0.56,
+    };
   }
 
   clear() {

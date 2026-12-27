@@ -238,6 +238,11 @@ export class MovementController {
   }
 
   setClickTarget(x, y) {
+    if (x == null || y == null) {
+      this._clickTarget = null;
+      this._pendingSeat = null;
+      return;
+    }
     if (this._inputLocked) return;
     let safe = clampToPoly(x, y, this._poly);
     safe = pushOutOfObstacles(safe.x, safe.y, this._obstacles);

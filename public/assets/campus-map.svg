@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 1440" width="2200" height="1440" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <radialGradient id="tmap-parchment" cx="50%" cy="46%" r="68%">
+      <stop offset="0%" stop-color="#f7edd6"/>
+      <stop offset="62%" stop-color="#eeddb7"/>
+      <stop offset="100%" stop-color="#e3cb99"/>
+    </radialGradient>
+    <radialGradient id="tmap-stain-nw" cx="12%" cy="14%" r="28%">
+      <stop offset="0%" stop-color="rgba(166,120,66,0.16)"/>
+      <stop offset="100%" stop-color="rgba(166,120,66,0)"/>
+    </radialGradient>
+    <radialGradient id="tmap-stain-se" cx="88%" cy="88%" r="30%">
+      <stop offset="0%" stop-color="rgba(145,98,52,0.18)"/>
+      <stop offset="100%" stop-color="rgba(145,98,52,0)"/>
+    </radialGradient>
+    <filter id="tmap-shadow" x="-4%" y="-6%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#5c3c22" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="2200" height="1440" fill="url(#tmap-parchment)"/>
+  <rect width="2200" height="1440" fill="url(#tmap-stain-nw)"/>
+  <rect width="2200" height="1440" fill="url(#tmap-stain-se)"/>
+  <line x1="60" y1="42" x2="60" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="120" y1="42" x2="120" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="180" y1="42" x2="180" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="240" y1="42" x2="240" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="300" y1="42" x2="300" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="360" y1="42" x2="360" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="420" y1="42" x2="420" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="480" y1="42" x2="480" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="540" y1="42" x2="540" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="600" y1="42" x2="600" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="660" y1="42" x2="660" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="720" y1="42" x2="720" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="780" y1="42" x2="780" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="840" y1="42" x2="840" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="900" y1="42" x2="900" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="960" y1="42" x2="960" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1020" y1="42" x2="1020" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1080" y1="42" x2="1080" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1140" y1="42" x2="1140" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1200" y1="42" x2="1200" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1260" y1="42" x2="1260" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1320" y1="42" x2="1320" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1380" y1="42" x2="1380" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1440" y1="42" x2="1440" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1500" y1="42" x2="1500" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1560" y1="42" x2="1560" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1620" y1="42" x2="1620" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1680" y1="42" x2="1680" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1740" y1="42" x2="1740" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1800" y1="42" x2="1800" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1860" y1="42" x2="1860" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1920" y1="42" x2="1920" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="1980" y1="42" x2="1980" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="2040" y1="42" x2="2040" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="2100" y1="42" x2="2100" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="2160" y1="42" x2="2160" y2="1398" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="60" x2="2158" y2="60" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="120" x2="2158" y2="120" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="180" x2="2158" y2="180" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="240" x2="2158" y2="240" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="300" x2="2158" y2="300" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="360" x2="2158" y2="360" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="420" x2="2158" y2="420" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="480" x2="2158" y2="480" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="540" x2="2158" y2="540" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="600" x2="2158" y2="600" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="660" x2="2158" y2="660" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="720" x2="2158" y2="720" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="780" x2="2158" y2="780" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="840" x2="2158" y2="840" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="900" x2="2158" y2="900" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="960" x2="2158" y2="960" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="1020" x2="2158" y2="1020" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="1080" x2="2158" y2="1080" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="1140" x2="2158" y2="1140" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="1200" x2="2158" y2="1200" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="1260" x2="2158" y2="1260" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="1320" x2="2158" y2="1320" stroke="rgba(110,78,48,0.08)" stroke-width="1"/><line x1="42" y1="1380" x2="2158" y2="1380" stroke="rgba(110,78,48,0.08)" stroke-width="1"/>
+  <!-- Double-ruled cartographic border -->
+  <rect x="20" y="20" width="2160" height="1400" rx="12" fill="none" stroke="#6d4c31" stroke-width="3.2"/>
+  <rect x="30" y="30" width="2140" height="1380" rx="8" fill="none" stroke="#9e784c" stroke-width="1.4" stroke-dasharray="14 6"/>
+  
+    <g fill="none" stroke="#6d4c31" stroke-width="3" stroke-linecap="round">
+      <path d="M26,74 L26,26 L74,26"/>
+      <path d="M2126,26 L2174,26 L2174,74"/>
+      <path d="M26,1366 L26,1414 L74,1414"/>
+      <path d="M2126,1414 L2174,1414 L2174,1366"/>
+    </g>
+  
+  <!-- Title Banner -->
+  <g transform="translate(640, 22)">
+    <rect x="0" y="0" width="920" height="50" rx="11" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="2" filter="url(#tmap-shadow)"/>
+    <text x="460" y="24" text-anchor="middle" font-size="22" font-weight="700" fill="#3e2723" letter-spacing="0.4">Мапа ліцею · 11-Б</text>
+    <text x="460" y="41" text-anchor="middle" font-size="12" font-style="italic" fill="#6b4e35">14 локацій · наведіть кімнату для маршруту або натисніть для переходу</text>
+  </g>
+  
+    <g font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" fill="#7d5e42" opacity="0.78">
+      <text x="510" y="91" text-anchor="middle" font-size="13.5">2-й поверх · Навчальне крило</text>
+      <text x="1490" y="91" text-anchor="middle" font-size="13.5">1-й поверх · Школа</text>
+      <text x="300" y="1275" text-anchor="middle" font-size="13.5">Подвір’я та лісова галявина</text>
+      <text x="1790" y="1275" text-anchor="middle" font-size="13.5">Обідня зала</text>
+    </g>
+  
+  
+      <g class="tmap-link" data-link-id="D01" data-from="street" data-to="lobby">
+        <path class="tmap-link-path" d="M510,730 L550,730" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="530" cy="730" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D02" data-from="street" data-to="campfire">
+        <path class="tmap-link-path" d="M500,865 L500,1290 L960,1290 L960,1110 L1010,1110" fill="none" stroke="#4f7736" stroke-width="4.2" stroke-dasharray="10 8" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="730" cy="1290" r="6.5" fill="#f7edd6" stroke="#4f7736" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D03" data-from="lobby" data-to="concert_hall">
+        <path class="tmap-link-path" d="M1060,595 L1060,365" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="1060" cy="480" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D04" data-from="lobby" data-to="divanchiki">
+        <path class="tmap-link-path" d="M1170,730 L1210,730" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="1190" cy="730" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D05" data-from="concert_hall" data-to="choreography">
+        <path class="tmap-link-path" d="M1470,235 L1510,235" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="1490" cy="235" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D06" data-from="concert_hall" data-to="divanchiki">
+        <path class="tmap-link-path" d="M1350,365 L1350,595" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="1350" cy="480" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D07" data-from="choreography" data-to="divanchiki">
+        <path class="tmap-link-path" d="M1590,365 L1590,595" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="1590" cy="480" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D08" data-from="choreography" data-to="classroom_11b">
+        <path class="tmap-link-path" d="M1870,365 L1870,595" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="1870" cy="480" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D09" data-from="divanchiki" data-to="classroom_11b">
+        <path class="tmap-link-path" d="M1670,730 L1710,730" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="1690" cy="730" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D10" data-from="divanchiki" data-to="campfire">
+        <path class="tmap-link-path" d="M1290,865 L1290,975" fill="none" stroke="#4f7736" stroke-width="4.2" stroke-dasharray="10 8" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="1290" cy="920" r="6.5" fill="#f7edd6" stroke="#4f7736" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D11" data-from="street" data-to="smoking">
+        <path class="tmap-link-path" d="M300,865 L300,975" fill="none" stroke="#4f7736" stroke-width="4.2" stroke-dasharray="10 8" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="300" cy="920" r="6.5" fill="#f7edd6" stroke="#4f7736" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D12" data-from="lobby" data-to="restroom">
+        <path class="tmap-link-path" d="M710,865 L710,975" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="710" cy="920" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D13" data-from="lobby" data-to="corridor">
+        <path class="tmap-link-path" d="M710,595 L710,525" fill="none" stroke="#9e472a" stroke-width="6.2"  stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="710" cy="560" r="6.5" fill="#f7edd6" stroke="#9e472a" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D14" data-from="corridor" data-to="gym">
+        <path class="tmap-link-path" d="M250,375 L250,325" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="250" cy="350" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D15" data-from="corridor" data-to="library">
+        <path class="tmap-link-path" d="M510,375 L510,325" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="510" cy="350" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D16" data-from="divanchiki" data-to="canteen">
+        <path class="tmap-link-path" d="M1605,865 L1605,975" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="1605" cy="920" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+      <g class="tmap-link" data-link-id="D17" data-from="corridor" data-to="physics">
+        <path class="tmap-link-path" d="M770,375 L770,325" fill="none" stroke="#8b5a34" stroke-width="4.2" stroke-dasharray="8 6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <circle class="tmap-link-dot" cx="770" cy="350" r="6.5" fill="#f7edd6" stroke="#8b5a34" stroke-width="2.4"/>
+      </g>
+    
+    <g font-family="Georgia, 'Times New Roman', serif" font-size="13.5" font-weight="700" font-style="italic">
+      <text x="730" y="1321" text-anchor="middle" fill="#3a5f27">Лісова стежка до вогнища</text>
+      <text x="738" y="565" text-anchor="start" fill="#8f3b21">Сходи на 2-й поверх 🪜</text>
+      <text x="1628" y="925" text-anchor="start" fill="#6b4426">Прохід у столовку</text>
+    </g>
+  
+  
+      <g class="tmap-room" data-room-id="street" data-cx="330" data-cy="730" tabindex="0" role="button" aria-label="Вулиця">
+        <rect class="tmap-room-bg" x="130" y="595" width="400" height="270" rx="10" fill="#EAE6D9" stroke="#4f7736" stroke-width="3.4" stroke-dasharray="10 6" filter="url(#tmap-shadow)"/>
+        <rect x="135" y="600" width="390" height="260" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="341.3" y="763.0" width="52.5" height="36.0" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="400.0" y="688.0" width="37.5" height="21.0" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="460.0" y="637.0" width="41.3" height="23.4" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="150.0" y="776.5" width="55.0" height="33.0" rx="2" fill="#cbb08c" stroke="#8a6c4c" stroke-width="1" opacity="0.45"/><rect x="290.0" y="812.5" width="10.5" height="12.6" rx="2" fill="#cbb08c" stroke="#8a6c4c" stroke-width="1" opacity="0.45"/><rect x="150.0" y="829.0" width="62.5" height="9.0" rx="2" fill="#cbb08c" stroke="#8a6c4c" stroke-width="1" opacity="0.45"/><rect x="263.8" y="829.0" width="141.3" height="9.0" rx="2" fill="#cbb08c" stroke="#8a6c4c" stroke-width="1" opacity="0.45"/><rect x="457.5" y="829.0" width="45.0" height="9.0" rx="2" fill="#cbb08c" stroke="#8a6c4c" stroke-width="1" opacity="0.45"/><circle cx="226.3" cy="706.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="243.8" cy="706.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="342.5" cy="706.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="360.0" cy="706.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><rect x="175.0" y="619.0" width="32.5" height="42.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="235.0" y="619.0" width="32.5" height="42.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="295.0" y="619.0" width="32.5" height="42.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="355.0" y="619.0" width="32.5" height="42.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="415.0" y="619.0" width="32.5" height="42.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="196" y="693" width="268" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="330" y="724" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#3b2618">🏫 Вулиця</text>
+          <text x="330" y="746" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.4" font-style="italic" fill="#6b4e35">Вхід до школи</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="lobby" data-cx="860" data-cy="730" tabindex="0" role="button" aria-label="Фойє">
+        <rect class="tmap-room-bg" x="530" y="595" width="660" height="270" rx="10" fill="#F4E5D2" stroke="#5d4037" stroke-width="3.2"  filter="url(#tmap-shadow)"/>
+        <rect x="535" y="600" width="650" height="260" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="732.1" y="650.5" width="123.8" height="42.0" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="579.5" y="609.4" width="37.9" height="14.4" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="736.3" y="652.0" width="115.5" height="35.4" rx="2" fill="#cbb08c" stroke="#8a6c4c" stroke-width="1" opacity="0.45"/><circle cx="684.7" cy="812.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="721.8" cy="812.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="994.1" cy="812.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1031.2" cy="812.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><rect x="538.3" y="646.0" width="28.0" height="51.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="538.3" y="775.0" width="28.0" height="45.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="726" y="693" width="268" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="860" y="724" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#3b2618">📋 Фойє</text>
+          <text x="860" y="746" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.4" font-style="italic" fill="#6b4e35">Знайомство, чек-ін та розпод…</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="corridor" data-cx="510" data-cy="450" tabindex="0" role="button" aria-label="Коридор">
+        <rect class="tmap-room-bg" x="130" y="375" width="760" height="150" rx="10" fill="#F4E8CF" stroke="#5d4037" stroke-width="3.2"  filter="url(#tmap-shadow)"/>
+        <rect x="135" y="380" width="750" height="140" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="336.6" y="384.2" width="92.6" height="20.8" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><circle cx="438.8" cy="502.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="481.5" cy="502.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="638.3" cy="502.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="681.0" cy="502.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><rect x="849.6" y="421.7" width="34.2" height="32.5" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="849.6" y="463.3" width="34.2" height="32.5" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="376" y="417" width="268" height="66" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="510" y="446" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#3b2618">🪜 Коридор</text>
+          <text x="510" y="466" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.4" font-style="italic" fill="#6b4e35">2-й поверх · Навчальне крило</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="concert_hall" data-cx="1210" data-cy="235" tabindex="0" role="button" aria-label="Актовий зал">
+        <rect class="tmap-room-bg" x="930" y="105" width="560" height="260" rx="10" fill="#EFE2D4" stroke="#5d4037" stroke-width="3.2"  filter="url(#tmap-shadow)"/>
+        <rect x="935" y="110" width="550" height="250" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="1108.5" y="111.9" width="182.0" height="39.0" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="1302.8" y="147.8" width="38.5" height="32.4" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="987.8" y="114.2" width="36.8" height="20.8" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="1042.0" y="114.2" width="36.8" height="20.8" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="1358.8" y="114.2" width="36.8" height="20.8" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="1457.1" y="171.4" width="23.8" height="31.8" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="1457.1" y="284.1" width="23.8" height="31.8" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="1063.0" y="137.4" width="294.0" height="43.3" rx="2" fill="#cbb08c" stroke="#8a6c4c" stroke-width="1" opacity="0.45"/><circle cx="1038.5" cy="229.2" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1070.0" cy="229.2" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1101.5" cy="229.2" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1038.5" cy="262.4" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1070.0" cy="262.4" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1101.5" cy="262.4" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1266.0" cy="229.2" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1297.5" cy="229.2" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1329.0" cy="229.2" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1266.0" cy="262.4" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1297.5" cy="262.4" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1329.0" cy="262.4" r="3.4" fill="#9d7e5c" opacity="0.45"/><rect x="936.3" y="200.3" width="25.2" height="43.3" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="936.3" y="261.0" width="25.2" height="43.3" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="1076" y="198" width="268" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="1210" y="229" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#3b2618">🎭 Актовий зал</text>
+          <text x="1210" y="251" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.4" font-style="italic" fill="#6b4e35">Спогади, промова та відео</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="choreography" data-cx="1770" data-cy="235" tabindex="0" role="button" aria-label="Танцзал">
+        <rect class="tmap-room-bg" x="1490" y="105" width="560" height="260" rx="10" fill="#F3E7CE" stroke="#5d4037" stroke-width="3.2"  filter="url(#tmap-shadow)"/>
+        <rect x="1495" y="110" width="550" height="250" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="1574.0" y="137.4" width="322.0" height="28.3" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="1936.3" y="139.1" width="52.5" height="28.3" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="1533.8" y="289.9" width="59.5" height="34.7" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><circle cx="1974.8" cy="219.1" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1974.8" cy="239.3" r="3.4" fill="#9d7e5c" opacity="0.45"/><rect x="2018.5" y="165.7" width="25.2" height="46.2" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="2018.5" y="229.2" width="25.2" height="46.2" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="2018.5" y="289.9" width="25.2" height="37.6" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="1636" y="198" width="268" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="1770" y="229" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#3b2618">🩰 Танцзал</text>
+          <text x="1770" y="251" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.4" font-style="italic" fill="#6b4e35">Міні-гра QTE біля станка</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="classroom_11b" data-cx="1870" data-cy="730" tabindex="0" role="button" aria-label="11-Б">
+        <rect class="tmap-room-bg" x="1690" y="595" width="360" height="270" rx="10" fill="#E4ECDF" stroke="#5d4037" stroke-width="3.2"  filter="url(#tmap-shadow)"/>
+        <rect x="1695" y="600" width="350" height="260" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="1791.3" y="601.0" width="153.0" height="30.0" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="1974.6" y="630.4" width="45.0" height="33.0" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><circle cx="1792.4" cy="713.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1812.6" cy="713.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1792.4" cy="758.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1812.6" cy="758.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1792.4" cy="803.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1812.6" cy="803.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1907.1" cy="713.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1927.4" cy="713.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1907.1" cy="758.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1927.4" cy="758.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1907.1" cy="803.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1927.4" cy="803.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><rect x="2029.8" y="664.0" width="16.2" height="54.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="2029.8" y="739.0" width="16.2" height="54.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="1736" y="693" width="268" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="1870" y="724" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#3b2618">📐 11-Б</text>
+          <text x="1870" y="746" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.4" font-style="italic" fill="#6b4e35">Математика та книги юності</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="divanchiki" data-cx="1440" data-cy="730" tabindex="0" role="button" aria-label="Диванчики">
+        <rect class="tmap-room-bg" x="1190" y="595" width="500" height="270" rx="10" fill="#F5ECD8" stroke="#5d4037" stroke-width="3.2"  filter="url(#tmap-shadow)"/>
+        <rect x="1195" y="600" width="490" height="260" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="1232.2" y="634.0" width="56.3" height="21.0" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><circle cx="1388.4" cy="682.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1408.8" cy="682.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1429.1" cy="682.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1455.6" cy="682.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1475.9" cy="682.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1496.3" cy="682.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1296.3" cy="791.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1318.1" cy="791.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1340.0" cy="791.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1540.0" cy="772.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1561.9" cy="772.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1583.8" cy="772.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><rect x="1410.3" y="602.2" width="53.1" height="22.8" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="1195.6" y="655.0" width="22.5" height="45.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="1661.9" y="655.0" width="22.5" height="45.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="1306" y="693" width="268" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="1440" y="724" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#3b2618">🛋️ Диванчики</text>
+          <text x="1440" y="746" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.4" font-style="italic" fill="#6b4e35">Головний соціальний хаб</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="campfire" data-cx="1230" data-cy="1110" tabindex="0" role="button" aria-label="Вогнище">
+        <rect class="tmap-room-bg" x="1010" y="975" width="440" height="270" rx="10" fill="#DCE3D5" stroke="#4f7736" stroke-width="3.4" stroke-dasharray="10 6" filter="url(#tmap-shadow)"/>
+        <rect x="1015" y="980" width="430" height="260" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="1337.3" y="1039.5" width="50.9" height="37.5" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><circle cx="1230.0" cy="1119.0" r="26.1" fill="#cbb08c" stroke="#8a6c4c" stroke-width="1.2" opacity="0.45"/><circle cx="1169.5" cy="1075.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1290.5" cy="1075.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1133.8" cy="1119.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1326.3" cy="1119.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1169.5" cy="1162.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1290.5" cy="1162.5" r="3.4" fill="#9d7e5c" opacity="0.45"/>
+        <g class="tmap-room-plate">
+          <rect x="1096" y="1073" width="268" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="1230" y="1104" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#3b2618">🔥 Вогнище</text>
+          <text x="1230" y="1126" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.4" font-style="italic" fill="#6b4e35">Вечірнє вогнище та тости</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="restroom" data-cx="710" data-cy="1110" tabindex="0" role="button" aria-label="Туалет">
+        <rect class="tmap-room-bg" x="530" y="975" width="360" height="270" rx="10" fill="#E0ECE8" stroke="#5d4037" stroke-width="3.2"  filter="url(#tmap-shadow)"/>
+        <rect x="535" y="980" width="350" height="260" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="551.4" y="1027.5" width="88.9" height="97.5" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="578.4" y="979.8" width="87.8" height="28.5" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="672.9" y="979.8" width="78.8" height="28.5" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="759.5" y="979.8" width="87.8" height="28.5" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="576" y="1073" width="268" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="710" y="1104" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#3b2618">🚻 Туалет</text>
+          <text x="710" y="1126" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.4" font-style="italic" fill="#6b4e35">Перерва біля фойє</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="smoking" data-cx="300" data-cy="1110" tabindex="0" role="button" aria-label="Курилка">
+        <rect class="tmap-room-bg" x="130" y="975" width="340" height="270" rx="10" fill="#E8DFD3" stroke="#4f7736" stroke-width="3.4" stroke-dasharray="10 6" filter="url(#tmap-shadow)"/>
+        <rect x="135" y="980" width="330" height="260" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="254.3" y="1074.0" width="14.4" height="31.5" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><circle cx="211.8" cy="1120.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="238.4" cy="1113.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="410.5" cy="1129.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="427.5" cy="1140.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><rect x="132.1" y="1017.0" width="20.2" height="72.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="160.8" y="1009.5" width="23.4" height="69.0" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="166" y="1073" width="268" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="300" y="1104" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#3b2618">🚬 Курилка</text>
+          <text x="300" y="1126" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.4" font-style="italic" fill="#6b4e35">За школою (вечірні байки)</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="gym" data-cx="250" data-cy="215" tabindex="0" role="button" aria-label="Качалка">
+        <rect class="tmap-room-bg" x="130" y="105" width="240" height="220" rx="10" fill="#EFE4D6" stroke="#5d4037" stroke-width="3.2"  filter="url(#tmap-shadow)"/>
+        <rect x="135" y="110" width="230" height="210" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="212.5" y="145.3" width="76.5" height="75.8" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="284.5" y="255.3" width="51.0" height="34.2" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="327.3" y="108.9" width="21.8" height="63.6" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="352.0" y="113.8" width="16.5" height="79.4" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="144" y="178" width="212" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="250" y="209" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="15.5" font-weight="700" fill="#3b2618">🏋️ Качалка</text>
+          <text x="250" y="231" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11.2" font-style="italic" fill="#6b4e35">Міні-гра: Жим лежачи т…</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="library" data-cx="510" data-cy="215" tabindex="0" role="button" aria-label="Бібліотека">
+        <rect class="tmap-room-bg" x="390" y="105" width="240" height="220" rx="10" fill="#EDE3D2" stroke="#5d4037" stroke-width="3.2"  filter="url(#tmap-shadow)"/>
+        <rect x="395" y="110" width="230" height="210" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="476.3" y="157.6" width="63.0" height="68.4" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><circle cx="473.3" cy="235.8" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="507.8" cy="239.4" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="542.3" cy="235.8" r="3.4" fill="#9d7e5c" opacity="0.45"/><rect x="601.5" y="111.8" width="26.3" height="75.8" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="404" y="178" width="212" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="510" y="209" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="15.5" font-weight="700" fill="#3b2618">📚 Бібліотека</text>
+          <text x="510" y="231" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11.2" font-style="italic" fill="#6b4e35">Міні-гра: Шахи</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="physics" data-cx="770" data-cy="215" tabindex="0" role="button" aria-label="Кабінет фізики">
+        <rect class="tmap-room-bg" x="650" y="105" width="240" height="220" rx="10" fill="#E5ECE8" stroke="#5d4037" stroke-width="3.2"  filter="url(#tmap-shadow)"/>
+        <rect x="655" y="110" width="230" height="210" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="732.5" y="155.1" width="99.0" height="64.8" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="862.3" y="111.8" width="25.5" height="83.1" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="664" y="178" width="212" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="770" y="209" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="15.5" font-weight="700" fill="#3b2618">⚛️ Кабінет фізики</text>
+          <text x="770" y="231" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="11.2" font-style="italic" fill="#6b4e35">Міні-гра: Вікторина з …</text>
+        </g>
+      </g>
+    
+      <g class="tmap-room" data-room-id="canteen" data-cx="1790" data-cy="1110" tabindex="0" role="button" aria-label="Столовка">
+        <rect class="tmap-room-bg" x="1530" y="975" width="520" height="270" rx="10" fill="#F6E7CF" stroke="#5d4037" stroke-width="3.2"  filter="url(#tmap-shadow)"/>
+        <rect x="1535" y="980" width="510" height="260" rx="7" fill="none" stroke="rgba(93,64,55,0.18)" stroke-width="1.2"/>
+        <rect x="1783.5" y="1014.0" width="182.0" height="40.5" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="1842.0" y="982.2" width="71.5" height="27.6" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="1970.4" y="1018.5" width="43.9" height="36.0" rx="3" fill="#dfbc88" stroke="#9e784c" stroke-width="1" opacity="0.55"/><rect x="1783.5" y="1014.0" width="230.8" height="40.5" rx="2" fill="#cbb08c" stroke="#8a6c4c" stroke-width="1" opacity="0.45"/><circle cx="1619.4" cy="1086.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1668.1" cy="1086.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1619.4" cy="1126.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1668.1" cy="1126.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1619.4" cy="1159.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1668.1" cy="1159.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1619.4" cy="1200.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1668.1" cy="1200.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1762.4" cy="1159.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1811.1" cy="1159.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1762.4" cy="1200.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1811.1" cy="1200.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1905.4" cy="1119.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1954.1" cy="1119.0" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1905.4" cy="1159.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><circle cx="1954.1" cy="1159.5" r="3.4" fill="#9d7e5c" opacity="0.45"/><rect x="2022.4" y="1056.0" width="22.8" height="52.5" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/><rect x="2022.4" y="1131.0" width="22.8" height="52.5" fill="#b8d8dc" stroke="#6d9298" stroke-width="1" opacity="0.65"/>
+        <g class="tmap-room-plate">
+          <rect x="1656" y="1073" width="268" height="74" rx="9" fill="rgba(253,246,229,0.92)" stroke="#8b6543" stroke-width="1.6"/>
+          <text x="1790" y="1104" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#3b2618">🥟 Столовка</text>
+          <text x="1790" y="1126" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12.4" font-style="italic" fill="#6b4e35">Пельмені, компот, байки за с…</text>
+        </g>
+      </g>
+    
+  
+    <g transform="translate(2108, 286)">
+      <circle cx="0" cy="0" r="54" fill="rgba(250,240,214,0.9)" stroke="#6d4c31" stroke-width="2.4"/>
+      <circle cx="0" cy="0" r="46" fill="none" stroke="#9e784c" stroke-width="1.2" stroke-dasharray="3 4"/>
+      <polygon points="0,-40 10,0 0,-8 -10,0" fill="#a8322a" stroke="#5c1b16" stroke-width="1"/>
+      <polygon points="0,40 10,0 0,8 -10,0" fill="#6d4c31" stroke="#3e2718" stroke-width="1"/>
+      <polygon points="36,0 0,8 8,0 0,-8" fill="#8b6543" opacity="0.8"/>
+      <polygon points="-36,0 0,8 -8,0 0,-8" fill="#8b6543" opacity="0.8"/>
+      <circle cx="0" cy="0" r="4.5" fill="#d9b25f" stroke="#4d341c" stroke-width="1.4"/>
+      <text x="0" y="-44" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="700" fill="#9c2920">Пн</text>
+      <text x="0" y="56" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="700" fill="#5c3e26">Пд</text>
+      <text x="60" y="5" text-anchor="start" font-family="Georgia, serif" font-size="12" font-weight="700" fill="#5c3e26">Сх</text>
+      <text x="-60" y="5" text-anchor="end" font-family="Georgia, serif" font-size="12" font-weight="700" fill="#5c3e26">Зх</text>
+    </g>
+  
+  <!-- Dynamic overlay layers (populated at runtime by treasure-map.js) -->
+  <g id="tmap-route-layer" pointer-events="none"></g>
+  <g id="tmap-markers-layer" pointer-events="none"></g>
+</svg>

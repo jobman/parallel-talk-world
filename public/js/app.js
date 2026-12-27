@@ -17,6 +17,7 @@ import { play } from './activities/games.js';
 import { ConcertHallActivity } from './activities/concert-hall.js';
 import { ChoreographyQteActivity } from './activities/choreography-qte.js';
 import { openBookGalleryModal } from './activities/classroom-11b.js';
+import { TreasureMapActivity } from './activities/treasure-map.js';
 
 const ACTIVITY_PROGRESS_KEY = 'fy_activity_progress_v1';
 const SOUND_RADIUS_KEY = 'fy_audio_radius_v1';
@@ -30,11 +31,13 @@ const ROOM_CONTEXT_ACTIONS = {
   library: { icon:'♟', label:'Шахи', action:'chess' },
   physics: { icon:'⚛', label:'Вікторина', action:'quiz' },
   lobby: { icon: '📝', label: 'Реєстрація', action: 'onboarding' },
+  corridor: { icon: '📌', label: 'Дошка оголошень', action: 'corridor_board' },
   concert_hall: { icon: '🎤', label: 'Сцена', action: 'concert_speech' },
   choreography: { icon: '⚔️', label: 'QTE / Батл', action: 'choreo_qte' },
   classroom_11b: { icon: '📚', label: 'Книги 11-Б', action: 'books' },
   divanchiki: { icon: '👏', label: 'Хей!', action: 'wave' },
   campfire: { icon: '🥂', label: 'Тост', action: 'toast' },
+  canteen: { icon: '🥟', label: 'Меню їдальні', action: 'canteen_menu' },
 };
 
 function loadCheckedActivities() {
@@ -91,7 +94,10 @@ const el = {
   topRoomIcon: document.getElementById('top-room-icon'),
   topRoomName: document.getElementById('top-room-name'),
   topRoomProgress: document.getElementById('top-room-progress'),
+  topRoomBadge: document.getElementById('top-room-badge'),
+  mapToggleBtn: document.getElementById('map-toggle-btn'),
   audioStatusPill: document.getElementById('audio-status-pill'),
+  modalRoot: document.getElementById('modal-root'),
   audioStatusText: document.getElementById('audio-status-text'),
   sidebarToggleBtn: document.getElementById('sidebar-toggle-btn'),
   sidebarToggleIcon: document.getElementById('sidebar-toggle-icon'),
@@ -240,6 +246,7 @@ const state = {
   lastSentPosKey: '',
   isTransitioning: false,
   livekitMode: false,
+  mapOpen: false,
 };
 
 function markActivityChecked(activityId) {
@@ -276,6 +283,68 @@ audioEngine.setMusicScale(state.musicScale);
 
 let transport = new SimulatedCrowdTransport(ROOMS);
 const avatarLayer = new AvatarLayer(el.avatarLayer);
+const treasureMap = new TreasureMapActivity({
+  modalRoot: el.modalRoot || document.getElementById('modal-root'),
+  audioEngine,
+});
+
+function setMapButtonState(open) {
+  if (!el.mapToggleBtn) return;
+  el.mapToggleBtn.classList.toggle('active', Boolean(open));
+  el.mapToggleBtn.setAttribute('aria-expanded', String(Boolean(open)));
+}
+
+function toggleTreasureMap(forceOpen) {
+  const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !treasureMap.isOpen();
+  if (!shouldOpen) {
+    treasureMap.close();
+    return;
+  }
+  if (!state.entered || state.isTransitioning) return;
+  if (document.querySelector('.modal-backdrop') || choreographyQte.isPlaying) return;
+
+  movement.setClickTarget?.(null);
+  movement.setInputLocked(true);
+  state.mapOpen = true;
+  setMapButtonState(true);
+
+  const originPoint = avatarLayer.getLocalAvatarScreenPoint?.() || null;
+  treasureMap.open({
+    currentRoomId: state.currentRoomId,
+    participants: state.participants,
+    localId: transport.getLocalId(),
+    localProfile: state.localProfile,
+    checkedActivities: state.checkedActivities,
+    originPoint,
+    onSelectRoom: (targetRoomId) => {
+      if (targetRoomId === state.currentRoomId) {
+        treasureMap.close();
+        return;
+      }
+      if (!state.localProfile.registered && targetRoomId !== 'street' && targetRoomId !== 'lobby') {
+        showToast('Спочатку зареєструйтеся у «Фойє»!', 'warn', 2400);
+        return;
+      }
+      treasureMap.close();
+      window.setTimeout(() => {
+        enterRoom(targetRoomId);
+      }, 220);
+    },
+    onClose: () => {
+      state.mapOpen = false;
+      setMapButtonState(false);
+      movement.setInputLocked(
+        !state.entered || Boolean(document.querySelector('.modal-backdrop')) || Boolean(choreographyQte.isPlaying)
+      );
+      el.stageViewport?.focus();
+    },
+  }).catch(() => {
+    state.mapOpen = false;
+    setMapButtonState(false);
+    movement.setInputLocked(!state.entered);
+    showToast('Не вдалося відкрити мапу ліцею', 'warn', 2400);
+  });
+}
 
 const concertHall = new ConcertHallActivity({
   transport,
@@ -417,6 +486,27 @@ function handleHotspotTrigger(hs) {
     case 'school_info':
       showToast('Центральноукраїнський науковий ліцей • 15 років випуску 11-Б 🏫', 'good', 2600);
       break;
+    case 'gym_rower':
+      markActivityChecked('gym_rower');
+      sendEmoji('🔥');
+      showToast('500 м на гребному тренажері! Гарна форма через 15 років 💪', 'good', 2600);
+      break;
+    case 'canteen_counter':
+      markActivityChecked('canteen_counter');
+      sendEmoji('🥟');
+      showToast('Сьогодні пельмєні, борщ і на жаль рибні котлєти :( Смачного!', 'good', 2800);
+      break;
+    case 'canteen_menu':
+      showToast('Меню дня: 1) Борщ зі сметаною · 2) Пельмєні · 3) Рибні котлєти · 4) Компот із сухофруктів', 'normal', 3200);
+      break;
+    case 'canteen_samovar':
+      markActivityChecked('canteen_samovar');
+      sendEmoji('🥂');
+      showToast('Теплий чай із самовара і булочка з повидлом! За 11-Б!', 'good', 2600);
+      break;
+    case 'corridor_board':
+      showToast('Дошка оголошень 2-го поверху: «Увага! 11-Б — олімпіада з фізики та фізкультура після 4-го уроку» 📌', 'normal', 3200);
+      break;
     default:
       triggerContextAction(ROOM_CONTEXT_ACTIONS[state.currentRoomId]?.action);
       break;
@@ -469,8 +559,8 @@ function updateInteractPrompt() {
 }
 
 function getRoomCropZoom(roomId) {
-  if (roomId === 'classroom_11b') return 1.08;
-  return 1.06;
+  if (roomId === 'classroom_11b') return 1.02;
+  return 1.015;
 }
 
 function updateStageCamera(pos) {
@@ -780,6 +870,12 @@ function triggerContextAction(action) {
       sendEmoji('🥂');
       showToast('За 15 років нашої дружби! 🥂', 'good', 2200);
       break;
+    case 'canteen_menu':
+      showToast('Меню дня: 1) Борщ зі сметаною · 2) Пельмєні · 3) Рибні котлєти · 4) Компот із сухофруктів', 'normal', 3200);
+      break;
+    case 'corridor_board':
+      showToast('Дошка оголошень 2-го поверху: «Увага! 11-Б — олімпіада з фізики та фізкультура після 4-го уроку» 📌', 'normal', 3200);
+      break;
     default:
       break;
   }
@@ -1029,8 +1125,8 @@ function setupUiBindings() {
   });
 
   el.stageViewport?.addEventListener('pointerdown', (event) => {
-    if (!state.entered || event.button !== 0) return;
-    if (event.target.closest('.fy-pin-btn, .fy-zone-door, .fy-zone-object, .fy-avatar.is-remote, .enter-overlay, .interact-prompt')) return;
+    if (!state.entered || state.mapOpen || event.button !== 0) return;
+    if (event.target.closest('.fy-pin-btn, .fy-zone-door, .fy-zone-object, .fy-avatar.is-remote, .enter-overlay, .interact-prompt, .tmap-backdrop')) return;
     if (document.querySelector('.modal-backdrop') || choreographyQte.isPlaying) return;
 
     const rect = (el.stageWorld || el.stageViewport).getBoundingClientRect();
@@ -1045,6 +1141,14 @@ function setupUiBindings() {
       movement.setClickTarget(wx, wy);
     }
     el.stageViewport.focus();
+  });
+
+  el.mapToggleBtn?.addEventListener('click', () => {
+    toggleTreasureMap();
+  });
+
+  el.topRoomBadge?.addEventListener('click', () => {
+    toggleTreasureMap();
   });
 
   el.sidebarToggleBtn?.addEventListener('click', () => {
@@ -1157,7 +1261,20 @@ function setupUiBindings() {
     if (!state.entered || document.querySelector('dialog[open]')) return;
     const tag = event.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (document.querySelector('.modal-backdrop') || choreographyQte.isPlaying) return;
+
+    if (event.code === 'Escape' && state.mapOpen) {
+      event.preventDefault();
+      treasureMap.close();
+      return;
+    }
+    if (event.code === 'KeyK') {
+      if (state.mapOpen || (!document.querySelector('.modal-backdrop') && !choreographyQte.isPlaying)) {
+        event.preventDefault();
+        toggleTreasureMap();
+      }
+      return;
+    }
+    if (state.mapOpen || document.querySelector('.modal-backdrop') || choreographyQte.isPlaying) return;
 
     if (event.code === 'KeyE') {
       if (state.nearbyHotspot) {
@@ -1255,6 +1372,7 @@ function frame(now) {
     hearingRadiusPx: audioParams.maxDistance,
     localStream: state.localCamStream,
     nearbyAudioMap,
+    readingMap: Boolean(state.mapOpen),
     onAvatarClick: (peer) => {
       if (state.currentRoomId === 'choreography') {
         choreographyQte.open({ tab: 'battle', challengeOpponentId: peer.id });
@@ -1279,6 +1397,9 @@ window.__FY_DEBUG__ = {
   getCheckedActivities: () => [...state.checkedActivities],
   isRegistered: () => Boolean(state.localProfile.registered),
   isSidebarMinimized: () => Boolean(state.sidebarMinimized),
+  isMapOpen: () => treasureMap.isOpen(),
+  openMap: () => toggleTreasureMap(true),
+  closeMap: () => toggleTreasureMap(false),
 };
 
 async function bootstrap() {

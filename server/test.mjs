@@ -15,7 +15,9 @@ try {
     const ws=new WebSocket(url,{origin:'https://solomon-deal.org'});
     sockets.push(ws);
     ws.peers=new Map();
-    ws.on('message',raw=>{
+    ws.audio=[];
+    ws.on('message',(raw,binary)=>{
+      if(binary) return ws.audio.push(raw);
       const m=JSON.parse(raw);
       if(m.type==='welcome') ws.id=m.id;
       if(m.type==='player') ws.peers.set(m.id,m);
@@ -24,7 +26,7 @@ try {
       if(m.type==='emoji') ws.emoji=m;
     });
     await once(ws,'open');
-    ws.send(JSON.stringify({type:'join',key:randomUUID(),name:'Test '+i,roomId:'street',x:500,y:500}));
+    ws.send(JSON.stringify({type:'join',key:randomUUID(),name:'Test '+i,roomId:'street',x:500,y:500,voice:i===19?null:'pcm16-v1'}));
   }
   async function until(check) {
     for(let i=0;i<200;i++) {
@@ -36,6 +38,21 @@ try {
   await Promise.all(Array.from({length:20},(_,i)=>join(i)));
   await until(()=>sockets.every(s=>s.id && s.peers.size===19));
   assert.equal(new Set(sockets.map(s=>s.id)).size,20);
+  const move=(i,x,roomId,micMuted=true)=>sockets[i].send(JSON.stringify({type:'move',roomId,x,y:500,micMuted}));
+  move(1,1200,'street');
+  move(2,500,'gym');
+  await until(()=>sockets[0].peers.get(sockets[1].id).x===1200 && sockets[0].peers.get(sockets[2].id).roomId==='gym');
+  sockets[0].send(Buffer.alloc(1280,1));
+  move(0,500,'street',false);
+  sockets[0].send(Buffer.alloc(1280,2));
+  move(0,500,'street');
+  sockets[0].send(Buffer.alloc(1280,3));
+  await until(()=>sockets.slice(3,19).every(s=>s.audio.length));
+  for(const [i,s] of sockets.entries()) {
+    assert.equal(s.audio.length,i>=3 && i<19?1:0);
+    if(s.audio.length) assert.deepEqual(s.audio[0],Buffer.concat([Buffer.from(sockets[0].id),Buffer.alloc(1280,2)]));
+  }
+  console.log('Voice: mute, proximity, room, sender and legacy exclusions passed');
   for(let i=0;i<24;i++) {
     sockets.forEach((s,j)=>s.send(JSON.stringify({type:'move',x:600+i,y:600+j,roomId:'gym'})));
     await new Promise(r=>setTimeout(r,83));

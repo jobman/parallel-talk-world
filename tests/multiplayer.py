@@ -21,6 +21,30 @@ try:
         def guest(name):
             ctx=browser.new_context()
             page=ctx.new_page()
+            page.add_init_script("""
+              const create=AudioContext.prototype.createDynamicsCompressor;
+              AudioContext.prototype.createDynamicsCompressor=function(){
+                const limiter=create.call(this);
+                window.meter=this.createAnalyser();
+                limiter.connect(meter);
+                return limiter;
+              };
+              window.level=()=>{
+                const data=new Float32Array(meter.fftSize);
+                meter.getFloatTimeDomainData(data);
+                return Math.max(...data);
+              };
+              navigator.mediaDevices.getUserMedia=async()=>{
+                const ctx=new AudioContext();
+                const tone=ctx.createOscillator(), volume=ctx.createGain();
+                volume.gain.value=.075;
+                const out=ctx.createMediaStreamDestination();
+                tone.connect(volume).connect(out);
+                tone.start();
+                await ctx.resume();
+                return out.stream;
+              };
+            """)
             page.add_init_script("""window.WebSocket=class extends WebSocket {
               constructor(...args){super(...args);window.testSocket=this;
               }
@@ -59,6 +83,25 @@ try:
         sees(second,'Test-A')
         sees(first,'Test-B')
         print('Movement and gym OK')
+        def voice(sender,listener):
+            sender.click('#mic-btn')
+            sender.wait_for_selector('#mic-btn[aria-pressed=true]')
+            listener.wait_for_function('level() > .001')
+            print('Received peak:',listener.evaluate('level()'))
+            sender.click('#mic-btn')
+            listener.wait_for_timeout(600)
+            assert listener.evaluate('level()') < .0001
+        voice(first,second)
+        voice(second,first)
+        first.click('#mic-btn')
+        second.wait_for_function('level() > .001')
+        second.click('[data-rail-room=library]')
+        second.wait_for_timeout(950)
+        assert second.evaluate('level()') < .0001
+        second.click('[data-rail-room=gym]')
+        second.wait_for_function('level() > .001')
+        first.click('#mic-btn')
+        print('Bidirectional voice, mute, room isolation and return OK')
         second.evaluate("testSocket.close()")
         remote.wait_for(state='detached')
         sees(first,'Test-B')

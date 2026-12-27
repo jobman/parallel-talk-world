@@ -30,13 +30,21 @@ export class WorldTransport extends SimulatedCrowdTransport {
     }
     url.protocol=location.protocol==='https:'?'wss:':'ws:';
     const ws=this.socket=new WebSocket(url);
+    ws.binaryType='arraybuffer';
     const timeout=setTimeout(()=>ws.close(),12000);
     ws.onopen=()=>{
       this.lastProfile=this.profile();
-      this.send({type:'join',key:this.key,...this.lastProfile,...this.position()});
+      this.send({type:'join',key:this.key,voice:'pcm16-v1',...this.lastProfile,...this.position()});
     };
     ws.onmessage=({data})=>{
       if(this.socket!==ws) return;
+      if(data instanceof ArrayBuffer) {
+        if(data.byteLength!==1316) return;
+        const id=String.fromCharCode(...new Uint8Array(data,0,36));
+        if(this.peers.get(id)?.roomId===this.localParticipant.roomId)
+          this.onVoice?.(id,new Int16Array(data,36));
+        return;
+      }
       const m=JSON.parse(data);
       if(m.type==='welcome') {
         clearTimeout(timeout);
@@ -44,6 +52,7 @@ export class WorldTransport extends SimulatedCrowdTransport {
         this.localId=this.localParticipant.id=m.id;
         this.peers.clear();
         this.online=true;
+        this.voiceReady=m.voice===true;
       } else if(m.type==='emoji') {
         this._emit('emoji',m);
         return;
@@ -56,13 +65,15 @@ export class WorldTransport extends SimulatedCrowdTransport {
         Object.assign(peer,m);
         if(!changed) return;
       }
-      this.status('Онлайн · '+(1+this.peers.size));
+      this.status('Онлайн · '+(1+this.peers.size)+(this.voiceReady?' 🎧':''));
       this._emit('participants',this.getParticipants());
     };
     ws.onclose=event=>{
       clearTimeout(timeout);
       if(this.socket!==ws) return;
       this.online=false;
+      this.voiceReady=false;
+      this.onOffline?.();
       this.peers.clear();
       this._emit('participants',this.getParticipants());
       if(!this.connected) return;
@@ -76,8 +87,12 @@ export class WorldTransport extends SimulatedCrowdTransport {
     return {name,city,uniformId,memeId,portraitId,gender,girlHair,boyAccessory,footwear,customPhotoDataUrl};
   }
   position() {
-    const {roomId,x,y,facing,moving,seatedId}=this.localParticipant;
-    return {roomId,x,y,facing,moving,seatedId};
+    const {roomId,x,y,facing,moving,seatedId,micMuted,isSpeaking,radiusId}=this.localParticipant;
+    return {roomId,x,y,facing,moving,seatedId,micMuted,isSpeaking,radiusId};
+  }
+  sendVoice(frame) {
+    if(this.voiceReady && !this.localParticipant.micMuted && this.socket?.readyState===1 && this.socket.bufferedAmount<12000)
+      this.socket.send(frame);
   }
   send(message) {
     if(this.socket?.readyState===1) this.socket.send(JSON.stringify(message));

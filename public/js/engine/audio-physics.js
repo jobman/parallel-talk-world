@@ -914,6 +914,37 @@ export class SpatialAudioEngine {
     }
   }
 
+  playVoice(id,samples) {
+    const route=this.remoteRoutes.get(id);
+    if(!route?.gain || this.ctx?.state!=='running') return;
+    const now=this.ctx.currentTime;
+    if(route.nextVoice>now+.24) return;
+    const buffer=this.ctx.createBuffer(1,samples.length,16000);
+    const out=buffer.getChannelData(0);
+    for(let i=0;i<samples.length;i++) out[i]=samples[i]/32768;
+    const player=this.ctx.createBufferSource();
+    player.buffer=buffer;
+    player.connect(route.gain);
+    const start=route.nextVoice>now ? route.nextVoice : now+.085;
+    player.start(start);
+    route.nextVoice=start+buffer.duration;
+    player.onended=()=>player.disconnect();
+  }
+
+  async captureVoice(send) {
+    if(!this.captureLoaded) {
+      await this.ctx.audioWorklet.addModule(new URL('./capture.js',import.meta.url));
+      this.captureLoaded=true;
+    }
+    const capture=new AudioWorkletNode(this.ctx,'ptw-voice');
+    capture.port.onmessage=({data})=>{
+      if(this.capture===capture && !this.localMuted) send(data);
+    };
+    this.capture=capture;
+    this.localMicSource.connect(capture);
+    capture.connect(this.ctx.destination);
+  }
+
   async startLocalMic() {
     if (this.localMicStream) {
       this._applyLocalMicMute();
@@ -954,6 +985,11 @@ export class SpatialAudioEngine {
   }
 
   stopLocalMic() {
+    if(this.capture) {
+      this.capture.port.close();
+      this.capture.disconnect();
+      this.capture=null;
+    }
     if (this.localMicSource) {
       try {
         this.localMicSource.disconnect();

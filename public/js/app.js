@@ -284,6 +284,9 @@ audioEngine.setMusicScale(state.musicScale);
 
 const offlineDemo = ['localhost','127.0.0.1'].includes(location.hostname) && !location.search.includes('online=1');
 let transport = offlineDemo ? new SimulatedCrowdTransport(ROOMS) : new WorldTransport(ROOMS);
+transport.onVoice=(id,samples)=>audioEngine.playVoice(id,samples);
+transport.onOffline=()=>{ if(state.localMicStarted) stopVoice(); };
+window.addEventListener('pagehide',()=>stopVoice());
 const avatarLayer = new AvatarLayer(el.avatarLayer);
 const treasureMap = new TreasureMapActivity({
   modalRoot: el.modalRoot || document.getElementById('modal-root'),
@@ -617,7 +620,8 @@ function syncTransportLocalState(force = false) {
     customPhotoDataUrl: state.localProfile.customPhotoDataUrl,
     registered: Boolean(state.localProfile.registered),
     camOn: Boolean(state.localCamStream),
-    micMuted: state.localMicMuted,
+    micMuted: !state.localMicStarted || state.localMicMuted,
+    radiusId: state.soundRadiusId,
     isSpeaking,
     roomId: state.currentRoomId,
     x: pos.x,
@@ -976,7 +980,7 @@ function updateMicButton() {
   el.micBtn.classList.toggle('is-muted', state.localMicStarted && state.localMicMuted);
   el.micBtn.setAttribute('aria-pressed', String(active));
   el.micIcon.textContent = state.localMicMuted ? '🔇' : '🎙️';
-  el.micLabel.textContent = !state.localMicStarted ? 'Мікрофон' : state.localMicMuted ? 'Вимк.' : 'Мікрофон';
+  el.micLabel.textContent = active ? 'В ефірі' : 'Мікрофон';
 }
 
 function updateCameraButton() {
@@ -1004,24 +1008,43 @@ function stopLocalCamera() {
   }
 }
 
+function stopVoice() {
+  audioEngine.setLocalMuted(true);
+  audioEngine.stopLocalMic();
+  state.localMicStarted=false;
+  state.localMicMuted=true;
+  updateMicButton();
+  syncTransportLocalState(true);
+}
+
 async function toggleMic() {
-  await audioEngine.unlock();
-  if (!state.localMicStarted) {
+  if(!state.entered || el.micBtn.disabled) return;
+  if(state.localMicStarted) return stopVoice();
+  if(!transport.voiceReady) return showToast('Голос недоступний. Перевірте з’єднання та оновіть сторінку.', 'warn', 3500);
+  el.micBtn.disabled=true;
+  try {
+    await audioEngine.unlock();
     const ok = await audioEngine.startLocalMic();
     if (!ok) {
+      stopVoice();
       showToast('Не вдалося отримати доступ до мікрофона', 'warn', 2800);
       return;
     }
+    await audioEngine.captureVoice(frame=>transport.sendVoice(frame));
+    if(!transport.voiceReady) return stopVoice();
+    audioEngine.localMicStream.getAudioTracks()[0].onended=stopVoice;
     state.localMicStarted = true;
     state.localMicMuted = false;
     audioEngine.setLocalMuted(false);
-    showToast('Мікрофон увімкнено! 🎧', 'good', 2000);
-  } else {
-    state.localMicMuted = !state.localMicMuted;
-    audioEngine.setLocalMuted(state.localMicMuted);
+    showToast('Вас чують учасники поруч. M — вимкнути.', 'good', 2600);
+    updateMicButton();
+    syncTransportLocalState(true);
+  } catch {
+    stopVoice();
+    showToast('Не вдалося запустити голос. Перевірте доступ до мікрофона у браузері.', 'warn', 3500);
+  } finally {
+    el.micBtn.disabled=false;
   }
-  updateMicButton();
-  syncTransportLocalState(true);
 }
 
 async function toggleCamera() {
@@ -1181,6 +1204,7 @@ function setupUiBindings() {
         window.localStorage.setItem(SOUND_RADIUS_KEY, state.soundRadiusId);
       } catch (_) {}
       updateRadiusButtons();
+      syncTransportLocalState(true);
       const preset = getSoundRadiusPreset();
       showToast(`Радіус звуку: ${preset.labelUa}`, 'normal', 1400);
     });
@@ -1285,7 +1309,7 @@ function setupUiBindings() {
         event.preventDefault();
         handleHotspotTrigger(state.nearbyHotspot);
       }
-    } else if (event.code === 'KeyM') {
+    } else if (event.code === 'KeyM' && !event.repeat) {
       event.preventDefault();
       toggleMic();
     }

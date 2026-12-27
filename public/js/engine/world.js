@@ -34,18 +34,22 @@ export class WorldTransport extends SimulatedCrowdTransport {
     const timeout=setTimeout(()=>ws.close(),12000);
     ws.onopen=()=>{
       this.lastProfile=this.profile();
-      this.send({type:'join',key:this.key,voice:'pcm16-v1',...this.lastProfile,...this.position()});
+      this.send({type:'join',key:this.key,voice:'pcm16-v1',reports:true,...this.lastProfile,...this.position()});
     };
     ws.onmessage=({data})=>{
       if(this.socket!==ws) return;
       if(data instanceof ArrayBuffer) {
         if(data.byteLength!==1316) return;
         const id=String.fromCharCode(...new Uint8Array(data,0,36));
-        if(this.peers.get(id)?.roomId===this.localParticipant.roomId)
+        if(id!==this.localId && this.peers.get(id)?.roomId===this.localParticipant.roomId)
           this.onVoice?.(id,new Int16Array(data,36));
         return;
       }
       const m=JSON.parse(data);
+      if(m.type==='voiceReport') {
+        this.report={at:performance.now(),listeners:m.listeners};
+        return;
+      }
       if(m.type==='welcome') {
         clearTimeout(timeout);
         this.attempts=0;

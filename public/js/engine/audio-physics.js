@@ -945,7 +945,7 @@ export class SpatialAudioEngine {
     capture.connect(this.ctx.destination);
   }
 
-  async startLocalMic() {
+  async startLocalMic(constraints) {
     if (this.localMicStream) {
       this._applyLocalMicMute();
       return true;
@@ -957,7 +957,7 @@ export class SpatialAudioEngine {
     try {
       await this.unlock();
       const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
+        audio: constraints || {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
@@ -970,13 +970,13 @@ export class SpatialAudioEngine {
       if (this.ctx) {
         const source = this.ctx.createMediaStreamSource(stream);
         const analyser = this.ctx.createAnalyser();
-        analyser.fftSize = 256;
+        analyser.fftSize = 2048;
         analyser.smoothingTimeConstant = 0.65;
         // Intentionally NOT connected to ctx.destination to avoid local feedback echo
         source.connect(analyser);
         this.localMicSource = source;
         this.localMicAnalyser = analyser;
-        this.localMicData = new Uint8Array(analyser.fftSize);
+        this.localMicData = new Float32Array(analyser.fftSize);
       }
       return true;
     } catch (_) {
@@ -1018,14 +1018,14 @@ export class SpatialAudioEngine {
     if (this.localMuted || !this.localMicAnalyser || !this.localMicData) {
       return 0;
     }
-    this.localMicAnalyser.getByteTimeDomainData(this.localMicData);
+    this.localMicAnalyser.getFloatTimeDomainData(this.localMicData);
     let sumSq = 0;
     for (let i = 0; i < this.localMicData.length; i += 1) {
-      const sample = (this.localMicData[i] - 128) / 128;
+      const sample = this.localMicData[i];
       sumSq += sample * sample;
     }
     const rms = Math.sqrt(sumSq / this.localMicData.length);
-    return clamp(rms * 3.2, 0, 1);
+    return clamp(rms * 12, 0, 1);
   }
 
   _applyLocalMicMute() {

@@ -113,6 +113,7 @@ function pickRecorderMimeType() {
 }
 
 import { studio } from './studio.js';
+import { constraints } from '../engine/microphone.js';
 export function openRegistrationModal({
   startStudio = false,
   initialProfile = null,
@@ -349,7 +350,7 @@ export function openRegistrationModal({
     try {
       stopMicStreamAndMeter();
       const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        audio: constraints(),
         video: false,
       });
       state.micStream = stream;

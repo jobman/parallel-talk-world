@@ -11,6 +11,7 @@ import {
 import { SpatialAudioEngine } from './engine/audio-physics.js';
 import { SimulatedCrowdTransport, LiveKitTransport } from './engine/transport.js';
 import { WorldTransport } from './engine/world.js';
+import { constraints, setupMicrophone } from './engine/microphone.js';
 import { MovementController } from './engine/movement.js';
 import { AvatarLayer } from './engine/avatar-renderer.js';
 import { openRegistrationModal, loadSavedProfile } from './activities/onboarding.js';
@@ -1024,7 +1025,8 @@ async function toggleMic() {
   el.micBtn.disabled=true;
   try {
     await audioEngine.unlock();
-    const ok = await audioEngine.startLocalMic();
+    transport.report=null;
+    const ok = await audioEngine.startLocalMic(constraints());
     if (!ok) {
       stopVoice();
       showToast('Не вдалося отримати доступ до мікрофона', 'warn', 2800);
@@ -1036,7 +1038,13 @@ async function toggleMic() {
     state.localMicStarted = true;
     state.localMicMuted = false;
     audioEngine.setLocalMuted(false);
-    showToast('Вас чують учасники поруч. M — вимкнути.', 'good', 2600);
+    const input=audioEngine.localMicStream.getAudioTracks()[0];
+    showToast('Мікрофон: '+input.label, 'good', 3000);
+    setTimeout(()=>{
+      if(audioEngine.localMicStream?.getAudioTracks()[0]!==input) return;
+      if(!transport.report) showToast('Немає сигналу? Перевірте вхід у ⚙ Мікр.', 'warn', 4500);
+      else if(!transport.report.listeners) showToast('Немає слухачів поруч. Підійдіть ближче або оберіть «Зал».','warn',4500);
+    },6000);
     updateMicButton();
     syncTransportLocalState(true);
   } catch {
@@ -1111,6 +1119,7 @@ function wireTransportEvents(t) {
 }
 
 function setupUiBindings() {
+  setupMicrophone(audioEngine,stopVoice,transport);
   if (savedProfile && savedProfile.registered) {
     el.returningProfileBox?.classList.remove('hidden');
     el.quickReenterBtn?.classList.remove('hidden');

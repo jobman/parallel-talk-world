@@ -55,12 +55,17 @@ function relayVoice(ws,raw,now) {
   ws.frames--;
   const {roomId,x,y,id}=ws.player;
   const radius=ROOMS[roomId].audioParams?.maxDistance||260;
-  let packet;
+  let packet, listeners=0;
   for(const peer of sessions.values()) {
     if(peer===ws || !peer.voice || peer.player.roomId!==roomId || peer.bufferedAmount>24000) continue;
     if(Math.hypot(peer.player.x-x,peer.player.y-y)>Math.round(radius*peer.scale)) continue;
     packet ??= Buffer.concat([Buffer.from(id),raw]);
     peer.send(packet);
+    listeners++;
+  }
+  if(ws.reports && now-(ws.lastReport||0)>750) {
+    send(ws,{type:'voiceReport',listeners});
+    ws.lastReport=now;
   }
 }
 function scaleFor(id) {
@@ -101,6 +106,7 @@ world.on('connection',ws=>{
         if(!previous && sessions.size>=30) return ws.close(4010,'full');
         ws.player={...profile(m),...position(m),id:previous?.player.id||randomUUID()};
         ws.voice=m.voice==='pcm16-v1';
+        ws.reports=m.reports===true;
         ws.scale=scaleFor(m.radiusId);
         ws.frames=8;
         ws.lastFrame=now;

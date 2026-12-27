@@ -21,7 +21,7 @@ class VoiceCapture extends AudioWorkletProcessor {
       this.peak=Math.max(this.peak,Math.abs(sample));
       this.frame[this.index++]=sample*32767;
       if(this.index===640) {
-        if(this.peak>.004) this.tail=10;
+        if(this.peak>.0015) this.tail=10;
         if(this.tail>0) {
           this.tail--;
           this.port.postMessage(this.frame.buffer);

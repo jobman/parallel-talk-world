@@ -16,10 +16,17 @@ if not live:
     server = subprocess.Popen(['node','server/world.mjs'],env=dict(os.environ,PORT='18791',WORLD_ORIGIN=origin))
 try:
     with sync_playwright() as p:
-        browser=p.chromium.launch(channel='chrome',args=['--disable-background-timer-throttling'])
+        native='--fake-device' in sys.argv
+        args=['--disable-background-timer-throttling']
+        if native:
+            args.extend(['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
+        browser=p.chromium.launch(channel='chrome',args=args)
         errors=[]
+        other=browser
+        if '--firefox' in sys.argv:
+            other=p.firefox.launch(executable_path=os.environ.get('TEST_FIREFOX'))
         def guest(name):
-            ctx=browser.new_context()
+            ctx=(browser if name=='Test-A' else other).new_context()
             page=ctx.new_page()
             page.add_init_script("""
               const create=AudioContext.prototype.createDynamicsCompressor;
@@ -34,6 +41,9 @@ try:
                 meter.getFloatTimeDomainData(data);
                 return Math.max(...data);
               };
+            """)
+            if not native or name=='Test-B':
+                page.add_init_script("""
               navigator.mediaDevices.getUserMedia=async()=>{
                 const ctx=new AudioContext();
                 const tone=ctx.createOscillator(), volume=ctx.createGain();
@@ -93,8 +103,19 @@ try:
             assert listener.evaluate('level()') < .0001
         voice(first,second)
         voice(second,first)
+        first.click('#mic-options')
+        first.click('#mic-test')
+        first.wait_for_selector('#mic-preview:not([hidden])')
+        if native:
+            assert first.locator('#mic-input option').count()>1
+            first.select_option('#mic-input',index=1)
+        assert second.evaluate('level()')<.0001
+        first.click('#mic-close')
         first.click('#mic-btn')
         second.wait_for_function('level() > .001')
+        first.click('#mic-options')
+        first.wait_for_function("document.querySelector('#mic-report').textContent.includes('Отримувачів: 1')")
+        first.click('#mic-close')
         second.click('[data-rail-room=library]')
         second.wait_for_timeout(950)
         assert second.evaluate('level()') < .0001

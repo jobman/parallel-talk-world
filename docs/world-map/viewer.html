@@ -239,7 +239,15 @@
   </main>
 
   <script type="module">
-    const ROOM_ORDER = ['street', 'lobby', 'concert_hall', 'choreography', 'classroom_11b', 'divanchiki', 'campfire'];
+    const ROOM_ORDER = [
+      'street', 'lobby', 'corridor', 'concert_hall', 'choreography', 'classroom_11b',
+      'divanchiki', 'campfire', 'restroom', 'smoking', 'gym', 'library', 'physics', 'canteen',
+    ];
+    const STATUS_BADGE = {
+      keep: { label: 'KEEP', color: '#2e7d32' },
+      passages_only: { label: 'PASSAGES', color: '#e65100' },
+      new: { label: 'NEW', color: '#bf360c' },
+    };
     let spec = null;
     let activeKey = 'master';
 
@@ -302,9 +310,9 @@
 
       if (activeKey === 'master') {
         imgEl.src = './campus-master-map.svg';
-        imgEl.alt = 'Forever Young Master Campus Blueprint';
-        captionEl.textContent = 'Planar shared-wall master layout: 7 rooms, 10 reciprocal doors (D01–D10), all indoor links compass-matched (N↔S / E↔W).';
-        listTitleEl.textContent = 'Reciprocal Door Links (D01–D10)';
+        imgEl.alt = 'Forever Young Master Campus Blueprint v2.1';
+        captionEl.textContent = 'Planar zero-crossing 14-room campus plan (Фойє unloaded 7→5 doors via sunlit 2nd-floor Коридор), 17 reciprocal doors (D01–D17).';
+        listTitleEl.textContent = 'Reciprocal Door Links (D01–D17)';
         promptPanelEl.style.display = 'none';
 
         spec.doorLinks.forEach((link, idx) => {
@@ -320,10 +328,11 @@
       }
 
       const room = spec.rooms[activeKey];
+      const st = STATUS_BADGE[room.regenerationStatus || 'keep'] || STATUS_BADGE.keep;
       imgEl.src = `./rooms/${room.id}.svg`;
       imgEl.alt = `${room.titleUa} coded blueprint`;
-      captionEl.textContent = `${room.titleUa} (${room.id}) — 1600×900 full-bleed (20m × 11.25m). Ambient: ${room.audioZone.ambient}`;
-      listTitleEl.textContent = `${room.shortUa}: Doors, Objects & Obstacles`;
+      captionEl.textContent = `${room.titleUa} (${room.id}) [${st.label}] — 1600×900 full-bleed (20m × 11.25m). Ambient: ${room.audioZone.ambient}`;
+      listTitleEl.textContent = `${room.shortUa}: Doors, Tablets, Objects & Props`;
       promptPanelEl.style.display = 'block';
       promptBoxEl.value = room.regenerationPrompt;
 
@@ -360,7 +369,7 @@
       const res = await fetch('./campus-spec.json');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       spec = await res.json();
-      summaryChip.textContent = `${ROOM_ORDER.length} rooms · ${spec.doorLinks.length} reciprocal doors (D01–D10)`;
+      summaryChip.textContent = `${ROOM_ORDER.length} rooms · ${spec.doorLinks.length} reciprocal doors (D01–D17)`;
       renderScale();
       renderView();
     } catch (err) {

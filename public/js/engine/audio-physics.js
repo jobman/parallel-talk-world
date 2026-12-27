@@ -1078,6 +1078,47 @@ export class SpatialAudioEngine {
         tone(587.33, 0.18, 0.24, 'triangle', 0.22);
         tone(783.99, 0.28, 0.42, 'sine', 0.26);
         break;
+      case 'map_open':
+      case 'map_close': {
+        const isOpen = name === 'map_open';
+        const dur = isOpen ? 0.26 : 0.19;
+        const sampleCount = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+        const noiseBuf = this.ctx.createBuffer(1, sampleCount, this.ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < sampleCount; i += 1) {
+          data[i] = (Math.random() * 2 - 1) * (1 - Math.abs((i / sampleCount) * 2 - 1) * 0.45);
+        }
+        const noiseSrc = this.ctx.createBufferSource();
+        noiseSrc.buffer = noiseBuf;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.setValueAtTime(1.15, now);
+        filter.frequency.setValueAtTime(isOpen ? 900 : 2000, now);
+        filter.frequency.exponentialRampToValueAtTime(isOpen ? 2200 : 750, now + dur);
+        const gain = this.ctx.createGain();
+        const peak = isOpen ? 0.14 : 0.11;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.035);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        noiseSrc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.sfxBus);
+        noiseSrc.start(now);
+        noiseSrc.stop(now + dur + 0.02);
+        noiseSrc.onended = () => {
+          try {
+            noiseSrc.disconnect();
+            filter.disconnect();
+            gain.disconnect();
+          } catch (_) {}
+        };
+        if (isOpen) {
+          tone(240, 0.02, 0.08, 'triangle', 0.08, 160);
+        } else {
+          tone(190, 0.14, 0.07, 'triangle', 0.07, 130);
+        }
+        break;
+      }
       default:
         tone(523.25, 0, 0.12, 'sine', 0.14);
         break;

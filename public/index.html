@@ -17,17 +17,21 @@
         <h1 class="brand-title">Forever Young</h1>
       </div>
 
-      <div id="top-room-badge" class="top-room-badge" aria-live="polite">
+      <button id="top-room-badge" class="top-room-badge" type="button" title="Відкрити мапу школи (K)">
         <span id="top-room-icon" aria-hidden="true">🏫</span>
         <span id="top-room-name">Вулиця</span>
         <span id="top-room-progress" class="top-progress-chip">0/12 ✓</span>
-      </div>
+      </button>
 
       <div class="hud-status-group">
         <div id="audio-status-pill" class="status-pill is-silent" title="Скільки людей зараз у радіусі чутності">
           <span class="status-dot" aria-hidden="true"></span>
           <span id="audio-status-text">Поруч: 0</span>
         </div>
+        <button id="map-toggle-btn" class="hud-icon-btn hud-map-btn" type="button" aria-expanded="false" title="Відкрити мапу школи (K)">
+          <span aria-hidden="true">🗺️</span>
+          <span class="hud-btn-label">Мапа</span>
+        </button>
         <button id="sidebar-toggle-btn" class="hud-icon-btn" type="button" aria-expanded="false" aria-controls="sidebar" title="Розгорнути або згорнути панель">
           <span id="sidebar-toggle-icon" aria-hidden="true">◀</span>
           <span class="hud-btn-label" id="sidebar-toggle-label">Меню</span>
@@ -101,7 +105,7 @@
                 </div>
 
                 <p class="enter-controls-hint">
-                  <kbd>WASD</kbd> / стрілки або клік по підлозі • <kbd>E</kbd> — дія • <kbd>M</kbd> — мікрофон
+                  <kbd>WASD</kbd> / стрілки або клік по підлозі • <kbd>E</kbd> — дія • <kbd>K</kbd> — мапа • <kbd>M</kbd> — мікрофон
                 </p>
               </div>
             </div>
@@ -111,6 +115,8 @@
               <span>Клік або <kbd>WASD</kbd></span>
               <span>•</span>
               <span><kbd>E</kbd> дія</span>
+              <span>•</span>
+              <span><kbd>K</kbd> мапа</span>
             </div>
           </div>
         </div>

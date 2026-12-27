@@ -3515,3 +3515,74 @@ button.top-room-badge:hover {
 }
 #world-status { font-size: 12px; font-weight: 700; color: #215e52; }
 .fy-avatar.is-remote { transition: left 90ms linear, top 90ms linear; }
+
+/* Floating Multiplayer Invite Banners (QTE Battle, Group Dance, Table Tennis) */
+.mp-invite-stack {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(440px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.mp-invite-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 252, 244, 0.98) 0%, rgba(246, 236, 217, 0.98) 100%);
+  border: 2px solid var(--accent, #b6684b);
+  box-shadow: 0 12px 30px rgba(45, 32, 22, 0.28);
+  animation: fadeIn 0.18s ease;
+}
+
+.mp-invite-icon {
+  font-size: 24px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.mp-invite-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+
+.mp-invite-body strong {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--ink, #2d2016);
+  line-height: 1.2;
+}
+
+.mp-invite-body span {
+  font-size: 11.5px;
+  color: var(--ink-muted, #6f5b49);
+}
+
+.mp-invite-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 520px) {
+  .mp-invite-card {
+    flex-wrap: wrap;
+  }
+  .mp-invite-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

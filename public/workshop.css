@@ -30,6 +30,104 @@
 .workshop .chessboard button {border:0;border-radius:0;margin:0;padding:0;aspect-ratio:1;line-height:1;font-size:min(7vw,5dvh);color:#182734;background:#f4dbaf;font-family:'Segoe UI Symbol',serif}
 .workshop .chessboard .dark {background:#83a697}
 .workshop .chessboard .legal {background:#f5af44;box-shadow:inset 0 0 0 3px #b75d20}
+.workshop .ping-modes {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:4px;
+  margin-bottom:8px;
+}
+.workshop .ping-modes button {
+  font-size:13px;
+  font-weight:600;
+  padding:6px 10px;
+  margin:0;
+  border-radius:999px;
+}
+.workshop .ping-modes button.active {
+  background:#236157;
+  color:#fff;
+  border-color:#184a42;
+}
+.workshop .ping-hint {
+  margin:4px 0 8px;
+  font-size:12.5px;
+  color:#586862;
+  line-height:1.35;
+}
+.workshop .ping-score {
+  margin:8px 0 4px;
+  font:700 18px/1.25 Georgia,serif;
+  color:#183e46;
+}
+.workshop .ping-lobby {
+  text-align:left;
+  background:#f7efe0;
+  border:1px solid #d9c7a6;
+  border-radius:14px;
+  padding:10px 12px;
+  margin:6px 0 10px;
+}
+.workshop .ping-peer-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:7px 9px;
+  margin-top:6px;
+  background:#fffdf6;
+  border:1px solid #e0d0b2;
+  border-radius:11px;
+}
+.workshop .ping-peer-row.is-waiting {
+  border-color:#3b8b6d;
+  background:#eef8f2;
+}
+.workshop .ping-peer-meta {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+.workshop .ping-peer-meta strong {
+  font-size:14px;
+  color:#243535;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.workshop .ping-peer-meta small {
+  font-size:11.5px;
+  color:#5b6f69;
+}
+.workshop .ping-status-pill {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:4px 10px;
+  border-radius:999px;
+  background:#e8f4ec;
+  border:1px solid #8fc0a1;
+  color:#1f5838;
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:6px;
+}
+.workshop .ping-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:6px;
+  margin-top:8px;
+}
+.workshop .ping-notice {
+  padding:7px 10px;
+  border-radius:10px;
+  background:#fff2dd;
+  border:1px solid #dfba7a;
+  color:#6c4918;
+  font-size:13px;
+  margin-bottom:8px;
+}
 @media(max-width:480px){
   .workshop .studio {grid-template-columns:40% 1fr}
   .workshop .parts {font-size:12px}
